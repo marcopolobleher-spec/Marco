@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f0c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Portfolio Simulator</title>
+<script src="topbar.js" defer></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f0c;
+    --panel: #161a14;
+    --panel-light: #1e2419;
+    --line: #2a3122;
+    --text: #e8ede0;
+    --muted: #8a9279;
+    --accent: #b4e34d;
+    --accent-dim: #7a9c2e;
+    --warn: #e3a84d;
+    --danger: #e35d4d;
+    --good: #6dd47e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 24px 16px 80px;
+    max-width: 780px;
+    margin: 0 auto;
+    background-image: radial-gradient(circle at 20% 0%, rgba(180,227,77,0.06), transparent 40%);
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 2.1rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 24px; line-height: 1.5; }
+
+  .totalcard {
+    background: linear-gradient(135deg, var(--panel-light), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .totalcard .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; }
+  .totalcard .value { font-family: 'Fraunces', serif; font-weight: 900; font-size: 2.6rem; letter-spacing: -0.02em; margin-top: 4px; }
+
+  .scorebar { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .chip {
+    font-size: 0.68rem; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .section-title {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.1rem;
+    margin: 28px 0 10px; display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .section-title span { font-family: 'IBM Plex Mono'; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+
+  .row {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .row-name { font-size: 0.86rem; font-weight: 500; }
+  .row-cat { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .row-val { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1rem; white-space: nowrap; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--line); margin-top: 12px; outline: none; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--accent);
+  }
+  .pct-label { font-size: 0.66rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
+  .pct-label b { color: var(--accent); }
+
+  .addbtn, .ctrlbtn {
+    background: var(--panel-light); border: 1px dashed var(--line); color: var(--muted);
+    border-radius: 10px; padding: 10px; width: 100%; font-family: inherit; font-size: 0.78rem;
+    cursor: pointer; margin-top: 4px; transition: 0.15s;
+  }
+  .addbtn:hover, .ctrlbtn:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .addrow input[type=text], .addrow input[type=number], .addrow select {
+    background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 8px; font-family: inherit; font-size: 0.78rem;
+  }
+  .addrow input[type=text] { flex: 2; }
+  .addrow input[type=number] { flex: 1; width: 60px; }
+  .addrow select { flex: 1; }
+  .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; }
+  .del:hover { color: var(--danger); }
+
+  .feedback {
+    background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 0.8rem; line-height: 1.6;
+  }
+  .feedback h3 { font-family: 'Fraunces', serif; font-size: 0.95rem; margin-bottom: 8px; }
+  .feedback .fb-item { margin-bottom: 7px; padding-left: 18px; position: relative; }
+  .feedback .fb-item::before { content: ''; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
+  .fb-good::before { background: var(--good); }
+  .fb-warn::before { background: var(--warn); }
+  .fb-bad::before { background: var(--danger); }
+  .barwrap { height: 26px; border-radius: 8px; overflow: hidden; display: flex; margin: 14px 0 4px; border: 1px solid var(--line); }
+  .barseg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #0d0f0c; font-weight: 600; transition: width 0.3s; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.66rem; color: var(--muted); margin-top: 8px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .note { font-size: 0.68rem; color: var(--muted); margin-top: 18px; line-height: 1.5; padding: 12px; background: var(--panel); border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>Portfolio<br>Simulator</h1>
+  <p class="sub">Trag deine echten Positionsgrößen ein, dann schieb an den Reglern. Jede Änderung gibt dir sofort Feedback zu Klumpenrisiko, Diversifikation und Allokation. Keine Anlageberatung — ein Denkwerkzeug.</p>
+
+  <div class="totalcard">
+    <div class="label">Gesamt simuliert</div>
+    <div class="value" id="total">0 €</div>
+    <div class="barwrap" id="catbar"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>Breite ETFs</span>
+      <span><span class="dot" style="background:var(--warn)"></span>Einzelaktien</span>
+      <span><span class="dot" style="background:var(--good)"></span>Rohstoffe</span>
+      <span><span class="dot" style="background:var(--danger)"></span>Crypto</span>
+      <span><span class="dot" style="background:var(--muted)"></span>Sicher/Zins</span>
+    </div>
+    <div class="scorebar" id="chips"></div>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="section-title">Positionen <span>schieben & beobachten</span></div>
+  <div id="positions"></div>
+
+  <div class="addrow">
+    <input type="text" id="newname" placeholder="Name (z.B. FTSE All-World)">
+    <input type="number" id="newval" placeholder="€">
+    <select id="newcat">
+      <option value="etf">Breite ETFs</option>
+      <option value="stock">Einzelaktie</option>
+      <option value="commodity">Rohstoff</option>
+      <option value="crypto">Crypto</option>
+      <option value="safe">Sicher/Zins</option>
+    </select>
+  </div>
+  <button class="addbtn" onclick="addPos()">+ Position hinzufügen</button>
+  <button class="ctrlbtn" onclick="loadExample()" style="margin-top:8px">Beispiel-Setup laden (zum Ausprobieren)</button>
+  <button class="ctrlbtn" onclick="clearAll()" style="margin-top:8px">Alles zurücksetzen</button>
+
+  <div class="note">
+    <b>Wie die Bewertung funktioniert:</b> Der Simulator prüft drei Dinge — (1) ob eine Einzelposition zu groß wird (Klumpenrisiko, Schwelle ~10%), (2) wie hoch dein Einzelaktien-Anteil gegenüber breiten ETFs ist, (3) ob genug sicherer Puffer für kurzfristige Ziele da ist. Die Farben: grün = solide, orange = beobachten, rot = Handlungsbedarf. Schwellen sind Faustregeln, keine Gesetze.
+  </div>
+
+<script>
+let positions = [];
+let idc = 0;
+
+const catMeta = {
+  etf:       { label: 'Breite ETFs',  color: 'var(--accent)' },
+  stock:     { label: 'Einzelaktie',  color: 'var(--warn)' },
+  commodity: { label: 'Rohstoff',     color: 'var(--good)' },
+  crypto:    { label: 'Crypto',       color: 'var(--danger)' },
+  safe:      { label: 'Sicher/Zins',  color: 'var(--muted)' },
+};
+
+function addPos(name, val, cat) {
+  name = (typeof name === 'string') ? name : document.getElementById('newname').value.trim();
+  val  = (typeof val === 'number')  ? val  : parseFloat(document.getElementById('newval').value);
+  cat  = (typeof cat === 'string')  ? cat  : document.getElementById('newcat').value;
+  if (!name || isNaN(val)) return;
+  positions.push({ id: idc++, name, val: Math.round(val), cat, max: Math.max(20000, Math.round(val*3)) });
+  document.getElementById('newname').value = '';
+  document.getElementById('newval').value = '';
+  render();
+}
+function delPos(id){ positions = positions.filter(p=>p.id!==id); render(); }
+function clearAll(){ positions=[]; render(); }
+
+function loadExample(){
+  positions = [];
+  idc = 0;
+  // Beispielwerte zum Ausprobieren der Mechanik — NICHT deine echten Zahlen
+  [['FTSE All-World',20000,'etf'],['MSCI World',9000,'etf'],['S&P 500',7000,'etf'],
+   ['NASDAQ100',6000,'etf'],['MSCI EM IMI',3000,'etf'],['MSCI Small Cap',1500,'etf'],
+   ['Gold',2500,'commodity'],['Silber',1000,'commodity'],['Copper',800,'commodity'],
+   ['NVIDIA',2500,'stock'],['Microsoft',2000,'stock'],['Rheinmetall',1800,'stock'],
+   ['Broadcom',1500,'stock'],['Meta',1200,'stock'],['Alphabet',1000,'stock'],
+   ['IBM',900,'stock'],['Netflix',700,'stock'],['Oracle',600,'stock'],
+   ['Crypto Wallet',2256,'crypto'],['Zinsprodukt Dez26',1010,'safe']
+  ].forEach(p=>addPos(p[0],p[1],p[2]));
+}
+
+function fmt(n){ return n.toLocaleString('de-DE') + ' €'; }
+
+function render(){
+  const wrap = document.getElementById('positions');
+  wrap.innerHTML = '';
+  positions.forEach(p=>{
+    const total = positions.reduce((s,x)=>s+x.val,0) || 1;
+    const pct = (p.val/total*100);
+    const big = pct > 10 && (p.cat==='stock'||p.cat==='crypto');
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `
+      <div class="row-top">
+        <div>
+          <div class="row-name">${p.name}</div>
+          <div class="row-cat" style="color:${catMeta[p.cat].color}">${catMeta[p.cat].label}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="row-val">${fmt(p.val)}</span>
+          <button class="del" onclick="delPos(${p.id})">✕</button>
+        </div>
+      </div>
+      <input type="range" min="0" max="${p.max}" step="50" value="${p.val}"
+        oninput="upd(${p.id}, this.value)">
+      <div class="pct-label"><span>Anteil am Depot</span><b style="color:${big?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${big?' ⚠ Klumpen':''}</b></div>
+    `;
+    wrap.appendChild(div);
+  });
+  updateDashboard();
+}
+
+function upd(id,val){
+  const p = positions.find(x=>x.id===id);
+  if(p){ p.val = parseInt(val); render(); }
+}
+
+function updateDashboard(){
+  const total = positions.reduce((s,x)=>s+x.val,0);
+  document.getElementById('total').textContent = fmt(total);
+
+  // category sums
+  const cats = {etf:0,stock:0,commodity:0,crypto:0,safe:0};
+  positions.forEach(p=>cats[p.cat]+=p.val);
+
+  // bar
+  const bar = document.getElementById('catbar');
+  bar.innerHTML = '';
+  if(total>0){
+    ['etf','stock','commodity','crypto','safe'].forEach(c=>{
+      if(cats[c]>0){
+        const seg=document.createElement('div');
+        const w=cats[c]/total*100;
+        seg.className='barseg'; seg.style.width=w+'%'; seg.style.background=catMeta[c].color;
+        seg.textContent = w>8 ? Math.round(w)+'%' : '';
+        bar.appendChild(seg);
+      }
+    });
+  }
+
+  // chips
+  const stockPct = total? cats.stock/total*100 : 0;
+  const safePct = total? cats.safe/total*100 : 0;
+  const cryptoPct = total? cats.crypto/total*100 : 0;
+  const nStocks = positions.filter(p=>p.cat==='stock').length;
+  const chips = document.getElementById('chips');
+  function chip(label,val,color){ return `<span class="chip"><span class="dot" style="background:${color}"></span>${label} <b>${val}</b></span>`; }
+  chips.innerHTML =
+    chip('Einzelaktien-Quote', stockPct.toFixed(0)+'%', stockPct>20?'var(--danger)':stockPct>12?'var(--warn)':'var(--good)') +
+    chip('# Einzelaktien', nStocks, nStocks>6?'var(--danger)':nStocks>4?'var(--warn)':'var(--good)') +
+    chip('Sicherer Puffer', safePct.toFixed(0)+'%', safePct<5?'var(--warn)':'var(--good)') +
+    chip('Crypto', cryptoPct.toFixed(0)+'%', cryptoPct>5?'var(--warn)':'var(--good)');
+
+  // feedback
+  const fb = document.getElementById('feedback');
+  let items = [];
+  // klumpen
+  positions.forEach(p=>{
+    const pct = total? p.val/total*100:0;
+    if(pct>10 && (p.cat==='stock'||p.cat==='crypto'))
+      items.push(['bad',`<b>${p.name}</b> ist mit ${pct.toFixed(0)}% ein Klumpenrisiko. Faustregel: Einzelwerte unter ~10% halten. Überhang in breiten ETF umschichten.`]);
+  });
+  if(stockPct>20) items.push(['bad',`Einzelaktien machen ${stockPct.toFixed(0)}% aus — das ist viel aktives Risiko. Bei "soll automatisch laufen" eher Richtung 10-15% reduzieren.`]);
+  else if(stockPct>12) items.push(['warn',`Einzelaktien bei ${stockPct.toFixed(0)}%. Grenzwertig, aber okay wenn du sie bewusst aktiv hältst.`]);
+  else if(stockPct>0) items.push(['good',`Einzelaktien-Quote (${stockPct.toFixed(0)}%) ist im gesunden Satellite-Bereich.`]);
+
+  if(nStocks>6) items.push(['warn',`${nStocks} Einzelaktien ist viel zu beobachten. Auf 3-5 Überzeugungen reduzieren senkt Aufwand & Risiko.`]);
+  if(cats.etf/total*100 >= 70) items.push(['good',`Breite ETFs bilden mit ${(cats.etf/total*100).toFixed(0)}% ein solides, automatisches Fundament.`]);
+  if(safePct<5) items.push(['warn',`Nur ${safePct.toFixed(0)}% sicherer Puffer. Für kurzfristige Ziele (Auto, Führerschein) solltest du einen Teil in Sicher/Zins parken, damit ein Crash dich nicht zum Verkauf zwingt.`]);
+  if(cryptoPct>5) items.push(['warn',`Crypto über 5% — als hochvolatiler Baustein bewusst klein halten.`]);
+  if(items.length===0) items.push(['good','Trag Positionen ein oder lade das Beispiel-Setup, um Live-Feedback zu sehen.']);
+
+  fb.innerHTML = `<h3>Live-Feedback</h3>` + items.map(i=>`<div class="fb-item fb-${i[0]}">${i[1]}</div>`).join('');
+}
+
+// start empty with a hint
+render();
+</script>
+</body>
+</html>

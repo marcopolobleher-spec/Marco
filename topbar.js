@@ -195,6 +195,10 @@ body.topbar-modal-open {
     <span class="topbar-pill-dot"></span>
     <span class="topbar-pill-label">FINANCE</span>
   </a>
+  <a href="portfolio.html" class="topbar-pill" id="topbarPortfolio">
+    <span class="topbar-pill-dot"></span>
+    <span class="topbar-pill-label">PORTFOLIO</span>
+  </a>
 </header>
 `;
 
