@@ -199,6 +199,11 @@ body.topbar-modal-open {
     <span class="topbar-pill-dot"></span>
     <span class="topbar-pill-label">PORTFOLIO</span>
   </a>
+  <a href="habits.html" class="topbar-pill" id="topbarHabits">
+    <span class="topbar-pill-dot"></span>
+    <span class="topbar-pill-label">HABITS</span>
+    <span class="topbar-pill-count" id="topbarHabitsCount">—/—</span>
+  </a>
 </header>
 `;
 
@@ -250,6 +255,19 @@ body.topbar-modal-open {
     return { done, total };
   }
 
+  function getHabitsProgress() {
+    const now = new Date();
+    if (now.getHours() < 5) now.setDate(now.getDate()-1);
+    const ds = now.getFullYear() + '-' +
+      String(now.getMonth()+1).padStart(2,'0') + '-' +
+      String(now.getDate()).padStart(2,'0');
+    let goals = [];
+    try { goals = JSON.parse(localStorage.getItem('goals:' + ds)) || []; } catch(e) {}
+    const total = Array.isArray(goals) ? goals.length : 0;
+    const done = total ? goals.filter(g => g && g.done).length : 0;
+    return { done, total };
+  }
+
   function getWaterProgress() {
     let state = null;
     try { state = JSON.parse(localStorage.getItem('po_water_v1')); } catch (e) {}
@@ -297,11 +315,13 @@ body.topbar-modal-open {
     const goalsEl = document.getElementById('topbarGoals');
     const stackEl = document.getElementById('topbarStack');
     const waterEl = document.getElementById('topbarWater');
+    const habitsEl = document.getElementById('topbarHabits');
     if (!goalsEl) return; // not injected yet
 
     const g = getGoalsProgress();
     const s = getStackProgress();
     const w = getWaterProgress();
+    const hb = getHabitsProgress();
 
     document.getElementById('topbarGoalsCount').textContent =
       g.total ? g.done + '/' + g.total : '0/0';
@@ -309,6 +329,11 @@ body.topbar-modal-open {
       s.total ? s.done + '/' + s.total : '0/0';
     document.getElementById('topbarWaterCount').textContent =
       w.total ? w.done + '/' + w.total : '0/0';
+    if (habitsEl && document.getElementById('topbarHabitsCount')) {
+      document.getElementById('topbarHabitsCount').textContent =
+        hb.total ? hb.done + '/' + hb.total : '—';
+      setPillStatus(habitsEl, classifyStatus(hb.done, hb.total));
+    }
 
     setPillStatus(goalsEl, classifyStatus(g.done, g.total));
     setPillStatus(stackEl, classifyStatus(s.done, s.total));
