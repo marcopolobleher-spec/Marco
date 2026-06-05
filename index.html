@@ -638,6 +638,23 @@ body::after {
     </div>
   </div>
 
+  <!-- ═══ HABITS SECTION ═══ -->
+  <div class="section" id="habitsSection" style="margin-top:24px">
+    <div class="section-title">
+      Habits — Heute
+      <a href="habits.html" style="font-size:10px;font-weight:600;letter-spacing:0.10em;color:var(--text-tertiary);text-decoration:none;text-transform:uppercase;margin-left:auto;padding:4px 10px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;transition:color 0.15s,border-color 0.15s"
+         onmouseover="this.style.color='var(--success)';this.style.borderColor='rgba(107,227,164,0.3)'"
+         onmouseout="this.style.color='var(--text-tertiary)';this.style.borderColor='rgba(255,255,255,0.08)'">
+        Analyse &amp; Feedback →
+      </a>
+    </div>
+    <div class="gm-card" id="habitsCard" style="padding:16px">
+      <div id="habitsContent">
+        <div class="empty-state">Lade Gewohnheiten…</div>
+      </div>
+    </div>
+  </div>
+
   <div class="section">
     <div class="section-title">To Do List</div>
 
@@ -691,6 +708,33 @@ body::after {
   </div>
 
 </div>
+
+<style>
+.habit-today-row {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; margin-bottom:5px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:10px; cursor:pointer;
+  transition:background 0.15s,border-color 0.15s;
+  user-select:none; -webkit-tap-highlight-color:transparent;
+}
+.habit-today-row:hover { background:rgba(255,255,255,0.055); }
+.habit-today-row.ht-done {
+  background:rgba(107,227,164,0.05);
+  border-color:rgba(107,227,164,0.18);
+}
+.habit-today-row.ht-done .ht-name { color:var(--text-tertiary); text-decoration:line-through; text-decoration-color:rgba(255,255,255,0.3); }
+.ht-check { width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; transition:all 0.2s; }
+.habit-today-row.ht-done .ht-check { background:var(--success); border-color:var(--success); color:#0A0A0B; }
+.ht-name { flex:1; font-size:13px; color:var(--text-primary); }
+.habits-progress-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.habits-pct { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--success); letter-spacing:-0.04em; line-height:1; }
+.habits-meta { font-size:11px; color:var(--text-tertiary); line-height:1.5; }
+.habits-progress-bar { height:4px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,0.06); margin-bottom:12px; }
+.habits-progress-fill { height:100%; border-radius:99px; background:var(--success); transition:width 0.4s ease; }
+.ht-cat-label { font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-tertiary); margin:10px 0 5px; }
+</style>
 
 <script>
 (function () {
@@ -1303,7 +1347,109 @@ body::after {
   // Re-render when storage changes from another tab (or our bridged parent).
   window.addEventListener('storage', () => {
     loadToday(); loadTomorrow(); renderStreak();
+    renderHabitsSection();
   });
+})();
+</script>
+
+<script>
+// ── Habits on Goals page ──────────────────────────────────────────
+(function () {
+  'use strict';
+
+  const HABIT_CATS = {
+    sport:   { label:'Sport',      icon:'💪' },
+    studium: { label:'Studium',    icon:'📚' },
+    privat:  { label:'Privates',   icon:'🏠' },
+    sozial:  { label:'Soziales',   icon:'👥' },
+    gesund:  { label:'Gesundheit', icon:'🧘' },
+    arbeit:  { label:'Arbeit',     icon:'💼' },
+    kreativ: { label:'Kreativität',icon:'🎨' },
+    sonstig: { label:'Sonstiges',  icon:'⭐' },
+  };
+
+  function habitTodayStr() {
+    const n = new Date();
+    if (n.getHours() < 5) n.setDate(n.getDate() - 1);
+    return n.getFullYear() + '-' +
+      String(n.getMonth() + 1).padStart(2, '0') + '-' +
+      String(n.getDate()).padStart(2, '0');
+  }
+  function dowOf(ds) {
+    const d = new Date(ds + 'T12:00:00');
+    return (d.getDay() + 6) % 7;
+  }
+  function habitActiveOn(h, ds) {
+    if (!h.days || h.days.length === 0) return true;
+    return h.days.includes(dowOf(ds));
+  }
+  function loadH(key, fb) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch(e) { return fb; }
+  }
+  function saveH(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+
+  function toggleHabit(id) {
+    const ds = habitTodayStr();
+    const log = loadH('habits:log:' + ds, {});
+    log[id] = !log[id];
+    if (!log[id]) delete log[id];
+    saveH('habits:log:' + ds, log);
+    // Sync to topbar via goals key
+    const habits = loadH('habits:list', []);
+    const active = habits.filter(h => habitActiveOn(h, ds));
+    const goalsData = active.map(h => ({ id: h.id, name: h.name, done: !!log[h.id] }));
+    saveH('goals:' + ds, goalsData);
+    window.dispatchEvent(new CustomEvent('goals-changed'));
+    renderHabitsSection();
+  }
+
+  function renderHabitsSection() {
+    const el = document.getElementById('habitsContent');
+    if (!el) return;
+    const habits = loadH('habits:list', []);
+    const ds = habitTodayStr();
+    const log = loadH('habits:log:' + ds, {});
+    const active = habits.filter(h => habitActiveOn(h, ds));
+
+    if (habits.length === 0) {
+      el.innerHTML = '<div class="empty-state" style="font-style:italic;font-size:12px;color:var(--text-tertiary)">Noch keine Gewohnheiten — <a href="habits.html" style="color:var(--success);text-decoration:none">jetzt anlegen →</a></div>';
+      return;
+    }
+
+    const done = active.filter(h => log[h.id]).length;
+    const total = active.length;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    const pctColor = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
+
+    // Group by category
+    const byCat = {};
+    active.forEach(h => { (byCat[h.cat] = byCat[h.cat] || []).push(h); });
+
+    let html = `
+      <div class="habits-progress-row">
+        <div class="habits-pct" style="color:${pctColor}">${pct}%</div>
+        <div class="habits-meta">${done} von ${total} erledigt<br><span style="color:var(--text-tertiary)">Heute · <a href="habits.html" style="color:var(--success);text-decoration:none">Analyse →</a></span></div>
+      </div>
+      <div class="habits-progress-bar"><div class="habits-progress-fill" style="width:${pct}%;background:${pctColor}"></div></div>`;
+
+    for (const catId of Object.keys(byCat)) {
+      const c = HABIT_CATS[catId] || { label: catId, icon: '⭐' };
+      html += `<div class="ht-cat-label">${c.icon} ${c.label}</div>`;
+      for (const h of byCat[catId]) {
+        const isDone = !!log[h.id];
+        const icon = h.icon || c.icon;
+        html += `<div class="habit-today-row ${isDone ? 'ht-done' : ''}" onclick="window._htToggle('${h.id}')">
+          <div class="ht-check">${isDone ? '✓' : ''}</div>
+          <span class="ht-name">${icon} ${h.name}</span>
+        </div>`;
+      }
+    }
+    el.innerHTML = html;
+    window._htToggle = toggleHabit;
+  }
+
+  window.renderHabitsSection = renderHabitsSection;
+  document.addEventListener('DOMContentLoaded', renderHabitsSection);
 })();
 </script>
 </body>

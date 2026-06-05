@@ -4,129 +4,120 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f0c">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Portfolio Simulator</title>
+<title>Portfolio — Dashboard</title>
 <script src="topbar.js" defer></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-
   :root {
-    --bg: #0d0f0c;
-    --panel: #161a14;
-    --panel-light: #1e2419;
-    --line: #2a3122;
-    --text: #e8ede0;
-    --muted: #8a9279;
-    --accent: #b4e34d;
-    --accent-dim: #7a9c2e;
-    --warn: #e3a84d;
-    --danger: #e35d4d;
-    --good: #6dd47e;
+    --bg: #0d0f0c; --panel: #161a14; --panel-light: #1e2419;
+    --line: #2a3122; --text: #e8ede0; --muted: #8a9279;
+    --accent: #b4e34d; --accent-dim: #7a9c2e;
+    --warn: #e3a84d; --danger: #e35d4d; --good: #6dd47e;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: 'IBM Plex Mono', monospace;
-    padding: 24px 16px 80px;
-    max-width: 780px;
-    margin: 0 auto;
+    padding: 24px 16px max(80px, env(safe-area-inset-bottom));
+    max-width: 780px; margin: 0 auto;
     background-image: radial-gradient(circle at 20% 0%, rgba(180,227,77,0.06), transparent 40%);
   }
-  h1 {
-    font-family: 'Fraunces', serif;
-    font-weight: 900;
-    font-size: 2.1rem;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    margin-bottom: 6px;
-  }
-  .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 24px; line-height: 1.5; }
+  h1 { font-family:'Fraunces',serif; font-weight:900; font-size:2.1rem; line-height:1.05; letter-spacing:-0.02em; margin-bottom:4px; }
+  .sub { color:var(--muted); font-size:0.82rem; margin-bottom:20px; line-height:1.5; }
 
+  /* ── Total card ── */
   .totalcard {
-    background: linear-gradient(135deg, var(--panel-light), var(--panel));
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
-    position: relative;
-    overflow: hidden;
+    background: linear-gradient(135deg,var(--panel-light),var(--panel));
+    border:1px solid var(--line); border-radius:16px; padding:20px;
+    margin-bottom:16px; position:relative; overflow:hidden;
   }
-  .totalcard .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; }
-  .totalcard .value { font-family: 'Fraunces', serif; font-weight: 900; font-size: 2.6rem; letter-spacing: -0.02em; margin-top: 4px; }
+  .totalcard .label { color:var(--muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.15em; }
+  .totalcard .value { font-family:'Fraunces',serif; font-weight:900; font-size:2.4rem; letter-spacing:-0.02em; margin-top:4px; }
+  .live-row { display:flex; align-items:center; gap:14px; margin-top:8px; flex-wrap:wrap; }
+  .live-indicator { display:flex; align-items:center; gap:6px; font-size:0.68rem; color:var(--muted); }
+  .live-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:live-pulse 1.8s ease-in-out infinite; }
+  @keyframes live-pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .daily-change { font-size:0.82rem; font-weight:600; }
+  .total-pnl { font-size:0.75rem; color:var(--muted); }
+  .barwrap { height:26px; border-radius:8px; overflow:hidden; display:flex; margin:14px 0 4px; border:1px solid var(--line); }
+  .barseg { height:100%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#0d0f0c; font-weight:600; transition:width 0.3s; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:0.66rem; color:var(--muted); margin-top:8px; }
+  .legend span { display:flex; align-items:center; gap:5px; }
+  .dot { width:7px; height:7px; border-radius:50%; }
+  .scorebar { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .chip { font-size:0.68rem; padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .chip b { color:var(--text); font-weight:600; }
 
-  .scorebar { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-  .chip {
-    font-size: 0.68rem; padding: 5px 10px; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--muted);
-    display: flex; align-items: center; gap: 5px;
-  }
-  .chip b { color: var(--text); font-weight: 600; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  /* ── Section ── */
+  .section-title { font-family:'Fraunces',serif; font-weight:600; font-size:1.1rem; margin:24px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .section-title .section-right { display:flex; align-items:center; gap:8px; }
+  .section-sub { font-family:'IBM Plex Mono'; font-size:0.72rem; color:var(--muted); font-weight:400; }
 
-  .section-title {
-    font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.1rem;
-    margin: 28px 0 10px; display: flex; justify-content: space-between; align-items: baseline;
-  }
-  .section-title span { font-family: 'IBM Plex Mono'; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+  /* ── Rows ── */
+  .row { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:8px; }
+  .row-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .row-left { flex:1; min-width:0; }
+  .row-name { font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:8px; }
+  .ticker-badge { font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(180,227,77,0.1); border:1px solid rgba(180,227,77,0.2); color:var(--accent); font-weight:600; flex-shrink:0; }
+  .row-meta { font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:3px; }
+  .row-right { text-align:right; flex-shrink:0; }
+  .row-val { font-family:'Fraunces',serif; font-weight:600; font-size:1.05rem; white-space:nowrap; }
+  .row-change { font-size:0.72rem; font-weight:600; margin-top:2px; white-space:nowrap; }
+  .live-details { margin-top:8px; font-size:0.72rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--line); }
+  .pct-label { font-size:0.66rem; color:var(--muted); margin-top:8px; display:flex; justify-content:space-between; }
+  .pct-label b { color:var(--accent); }
+  input[type=range] { -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--line); margin-top:10px; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--accent); cursor:pointer; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent); }
+  .fetch-error { font-size:0.68rem; color:var(--warn); margin-top:4px; }
 
-  .row {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 8px;
-  }
-  .row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .row-name { font-size: 0.86rem; font-weight: 500; }
-  .row-cat { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-  .row-val { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1rem; white-space: nowrap; }
-  input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--line); margin-top: 12px; outline: none; }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--accent); cursor: pointer; border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--accent);
-  }
-  .pct-label { font-size: 0.66rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
-  .pct-label b { color: var(--accent); }
+  /* ── Add form ── */
+  .add-card { background:var(--panel-light); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px; }
+  .add-card h3 { font-family:'Fraunces',serif; font-weight:600; font-size:0.95rem; margin-bottom:12px; color:var(--muted); }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .form-grid.full { grid-template-columns:1fr; }
+  .form-field { display:flex; flex-direction:column; gap:4px; }
+  .form-label { font-size:0.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; }
+  .form-input { background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-size:0.8rem; outline:none; width:100%; transition:border-color 0.15s; }
+  .form-input:focus { border-color:var(--accent-dim); }
+  .form-input::placeholder { color:var(--muted); }
+  select.form-input option { background:var(--panel); }
+  .form-hint { font-size:0.6rem; color:var(--muted); opacity:0.7; margin-top:2px; }
+  .add-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .addbtn { background:var(--accent); color:#0d0f0c; border:none; border-radius:8px; padding:9px 18px; font-family:inherit; font-size:0.8rem; font-weight:600; cursor:pointer; transition:filter 0.15s; }
+  .addbtn:hover { filter:brightness(1.1); }
+  .ctrlbtn { background:var(--panel); border:1px dashed var(--line); color:var(--muted); border-radius:8px; padding:9px 14px; font-family:inherit; font-size:0.78rem; cursor:pointer; transition:border-color 0.15s,color 0.15s; }
+  .ctrlbtn:hover { border-color:var(--accent-dim); color:var(--accent); }
+  .refreshbtn { background:none; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-family:inherit; font-size:0.72rem; padding:4px 10px; cursor:pointer; transition:all 0.15s; }
+  .refreshbtn:hover { border-color:var(--accent-dim); color:var(--accent); }
+  .refreshbtn:disabled { opacity:0.5; cursor:default; }
+  .del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; padding:4px; transition:color 0.15s; }
+  .del:hover { color:var(--danger); }
 
-  .addbtn, .ctrlbtn {
-    background: var(--panel-light); border: 1px dashed var(--line); color: var(--muted);
-    border-radius: 10px; padding: 10px; width: 100%; font-family: inherit; font-size: 0.78rem;
-    cursor: pointer; margin-top: 4px; transition: 0.15s;
-  }
-  .addbtn:hover, .ctrlbtn:hover { border-color: var(--accent-dim); color: var(--accent); }
-  .addrow { display: flex; gap: 8px; margin-top: 8px; }
-  .addrow input[type=text], .addrow input[type=number], .addrow select {
-    background: var(--bg); border: 1px solid var(--line); color: var(--text);
-    border-radius: 8px; padding: 8px; font-family: inherit; font-size: 0.78rem;
-  }
-  .addrow input[type=text] { flex: 2; }
-  .addrow input[type=number] { flex: 1; width: 60px; }
-  .addrow select { flex: 1; }
-  .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; }
-  .del:hover { color: var(--danger); }
-
-  .feedback {
-    background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 0.8rem; line-height: 1.6;
-  }
-  .feedback h3 { font-family: 'Fraunces', serif; font-size: 0.95rem; margin-bottom: 8px; }
-  .feedback .fb-item { margin-bottom: 7px; padding-left: 18px; position: relative; }
-  .feedback .fb-item::before { content: ''; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
-  .fb-good::before { background: var(--good); }
-  .fb-warn::before { background: var(--warn); }
-  .fb-bad::before { background: var(--danger); }
-  .barwrap { height: 26px; border-radius: 8px; overflow: hidden; display: flex; margin: 14px 0 4px; border: 1px solid var(--line); }
-  .barseg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #0d0f0c; font-weight: 600; transition: width 0.3s; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.66rem; color: var(--muted); margin-top: 8px; }
-  .legend span { display: flex; align-items: center; gap: 5px; }
-  .note { font-size: 0.68rem; color: var(--muted); margin-top: 18px; line-height: 1.5; padding: 12px; background: var(--panel); border-radius: 8px; }
+  /* ── Feedback ── */
+  .feedback { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; padding:14px 16px; font-size:0.8rem; line-height:1.6; margin-bottom:4px; }
+  .feedback h3 { font-family:'Fraunces',serif; font-size:0.95rem; margin-bottom:8px; }
+  .fb-item { margin-bottom:7px; padding-left:18px; position:relative; }
+  .fb-item::before { content:''; position:absolute; left:0; top:7px; width:7px; height:7px; border-radius:50%; }
+  .fb-good::before { background:var(--good); } .fb-warn::before { background:var(--warn); } .fb-bad::before { background:var(--danger); }
+  .note { font-size:0.68rem; color:var(--muted); margin-top:16px; line-height:1.5; padding:12px; background:var(--panel); border-radius:8px; }
+  .last-refresh { font-size:0.62rem; color:var(--muted); margin-top:6px; text-align:right; }
+  @media (max-width:480px) { .form-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-  <h1>Portfolio<br>Simulator</h1>
-  <p class="sub">Trag deine echten Positionsgrößen ein, dann schieb an den Reglern. Jede Änderung gibt dir sofort Feedback zu Klumpenrisiko, Diversifikation und Allokation. Keine Anlageberatung — ein Denkwerkzeug.</p>
+  <h1>Mein Portfolio</h1>
+  <p class="sub">Positionen mit echtem Ticker-Symbol werden automatisch aktualisiert. Ohne Ticker: manueller Wert mit Schieberegler. Alle Daten werden lokal gespeichert.</p>
 
   <div class="totalcard">
-    <div class="label">Gesamt simuliert</div>
-    <div class="value" id="total">0 €</div>
+    <div class="label">Depot-Wert</div>
+    <div class="value" id="total">0,00 €</div>
+    <div class="live-row">
+      <div class="live-indicator" id="liveIndicator" style="display:none">
+        <span class="live-dot"></span>Echtzeit-Preise aktiv
+      </div>
+      <div class="daily-change" id="dailyChange"></div>
+    </div>
+    <div id="totalPnl" class="total-pnl" style="margin-top:4px"></div>
     <div class="barwrap" id="catbar"></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--accent)"></span>Breite ETFs</span>
@@ -139,164 +130,476 @@
   </div>
 
   <div class="feedback" id="feedback"></div>
+  <div class="last-refresh" id="lastRefresh"></div>
 
-  <div class="section-title">Positionen <span>schieben & beobachten</span></div>
+  <div class="section-title">
+    Positionen
+    <div class="section-right">
+      <span class="section-sub" id="posCount">0 Positionen</span>
+      <button class="refreshbtn" id="refreshBtn" onclick="refreshPrices(true)">↻ Preise aktualisieren</button>
+    </div>
+  </div>
   <div id="positions"></div>
 
-  <div class="addrow">
-    <input type="text" id="newname" placeholder="Name (z.B. FTSE All-World)">
-    <input type="number" id="newval" placeholder="€">
-    <select id="newcat">
-      <option value="etf">Breite ETFs</option>
-      <option value="stock">Einzelaktie</option>
-      <option value="commodity">Rohstoff</option>
-      <option value="crypto">Crypto</option>
-      <option value="safe">Sicher/Zins</option>
-    </select>
+  <div class="add-card">
+    <h3>+ Position hinzufügen</h3>
+    <div class="form-grid">
+      <div class="form-field" style="grid-column:1/-1">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="newname" type="text" placeholder="z.B. FTSE All-World ETF">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="form-label">Ticker-Symbol (optional)</label>
+        <input class="form-input" id="newticker" type="text" placeholder="z.B. VWCE.DE" oninput="toggleTickerMode()">
+        <span class="form-hint">Yahoo Finance Symbol — leer lassen für manuelle Eingabe</span>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Kategorie</label>
+        <select class="form-input" id="newcat">
+          <option value="etf">Breite ETFs</option>
+          <option value="stock">Einzelaktie</option>
+          <option value="commodity">Rohstoff</option>
+          <option value="crypto">Crypto</option>
+          <option value="safe">Sicher/Zins</option>
+        </select>
+      </div>
+    </div>
+    <div id="tickerFields" class="form-grid" style="display:none">
+      <div class="form-field">
+        <label class="form-label">Anzahl Anteile</label>
+        <input class="form-input" id="newshares" type="number" placeholder="z.B. 25" step="0.001" min="0">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Ø Einkaufskurs (€, optional)</label>
+        <input class="form-input" id="newbuy" type="number" placeholder="z.B. 98.50" step="0.01" min="0">
+        <span class="form-hint">Für P&amp;L-Berechnung</span>
+      </div>
+    </div>
+    <div id="manualFields" class="form-grid">
+      <div class="form-field">
+        <label class="form-label">Wert (€)</label>
+        <input class="form-input" id="newval" type="number" placeholder="z.B. 5000" step="50" min="0">
+      </div>
+    </div>
+    <div class="add-actions" style="margin-top:12px">
+      <button class="addbtn" onclick="addPos()">Hinzufügen</button>
+      <button class="ctrlbtn" onclick="loadExample()">Beispiel laden</button>
+      <button class="ctrlbtn" onclick="clearAll()">Alles löschen</button>
+    </div>
   </div>
-  <button class="addbtn" onclick="addPos()">+ Position hinzufügen</button>
-  <button class="ctrlbtn" onclick="loadExample()" style="margin-top:8px">Beispiel-Setup laden (zum Ausprobieren)</button>
-  <button class="ctrlbtn" onclick="clearAll()" style="margin-top:8px">Alles zurücksetzen</button>
 
   <div class="note">
-    <b>Wie die Bewertung funktioniert:</b> Der Simulator prüft drei Dinge — (1) ob eine Einzelposition zu groß wird (Klumpenrisiko, Schwelle ~10%), (2) wie hoch dein Einzelaktien-Anteil gegenüber breiten ETFs ist, (3) ob genug sicherer Puffer für kurzfristige Ziele da ist. Die Farben: grün = solide, orange = beobachten, rot = Handlungsbedarf. Schwellen sind Faustregeln, keine Gesetze.
+    <b>Ticker-Symbole:</b> Nutze Yahoo Finance Symbole — z.B. <b>VWCE.DE</b> (XETRA), <b>IWDA.AS</b> (Amsterdam), <b>AAPL</b> (US). Kurs wird alle 2 Minuten automatisch aktualisiert. Für manuell gepflegte Positionen (Crypto-Wallets, Tagesgeld) einfach kein Ticker-Symbol eintragen.
   </div>
 
 <script>
+'use strict';
+
+const STORAGE_KEY = 'portfolio:v2';
 let positions = [];
 let idc = 0;
+let refreshTimer = null;
+let lastRefreshTime = null;
 
 const catMeta = {
-  etf:       { label: 'Breite ETFs',  color: 'var(--accent)' },
-  stock:     { label: 'Einzelaktie',  color: 'var(--warn)' },
-  commodity: { label: 'Rohstoff',     color: 'var(--good)' },
-  crypto:    { label: 'Crypto',       color: 'var(--danger)' },
-  safe:      { label: 'Sicher/Zins',  color: 'var(--muted)' },
+  etf:       { label:'Breite ETFs',   color:'var(--accent)' },
+  stock:     { label:'Einzelaktie',   color:'var(--warn)'   },
+  commodity: { label:'Rohstoff',      color:'var(--good)'   },
+  crypto:    { label:'Crypto',        color:'var(--danger)' },
+  safe:      { label:'Sicher/Zins',   color:'var(--muted)'  },
 };
 
-function addPos(name, val, cat) {
-  name = (typeof name === 'string') ? name : document.getElementById('newname').value.trim();
-  val  = (typeof val === 'number')  ? val  : parseFloat(document.getElementById('newval').value);
-  cat  = (typeof cat === 'string')  ? cat  : document.getElementById('newcat').value;
-  if (!name || isNaN(val)) return;
-  positions.push({ id: idc++, name, val: Math.round(val), cat, max: Math.max(20000, Math.round(val*3)) });
-  document.getElementById('newname').value = '';
-  document.getElementById('newval').value = '';
+// ── Storage ──────────────────────────────────────────────────────
+function savePortfolio() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ positions, idc })); } catch(e) {}
+}
+function loadPortfolio() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    positions = Array.isArray(d.positions) ? d.positions : [];
+    idc = typeof d.idc === 'number' ? d.idc : positions.length;
+    positions.forEach(p => {
+      if (p.id == null) p.id = idc++;
+      if (!p.max) p.max = Math.max(20000, getVal(p) * 3 || 10000);
+    });
+  } catch(e) {}
+}
+
+// ── Live prices ───────────────────────────────────────────────────
+async function fetchPrice(ticker) {
+  const base = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=1d`;
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(base)}`,
+    `https://corsproxy.io/?${base}`,
+  ];
+  for (const url of proxies) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const meta = data?.chart?.result?.[0]?.meta;
+      if (meta?.regularMarketPrice) {
+        return {
+          price:    meta.regularMarketPrice,
+          prevClose: meta.chartPreviousClose || meta.previousClose || meta.regularMarketPrice,
+          currency: meta.currency || 'EUR',
+          state:    meta.marketState || 'CLOSED',
+        };
+      }
+    } catch(e) { /* try next proxy */ }
+  }
+  return null;
+}
+
+async function refreshPrices(showFeedback = false) {
+  const livePos = positions.filter(p => p.ticker);
+  if (!livePos.length) return;
+  if (showFeedback) updateRefreshBtn('⟳ Laden…', true);
+
+  const tickers = [...new Set(livePos.map(p => p.ticker.toUpperCase()))];
+  const priceMap = {};
+  await Promise.allSettled(tickers.map(async t => {
+    const d = await fetchPrice(t);
+    if (d) priceMap[t] = d;
+  }));
+
+  let anyOk = false;
+  positions.forEach(p => {
+    if (!p.ticker) return;
+    const d = priceMap[p.ticker.toUpperCase()];
+    if (!d) { p.fetchError = true; return; }
+    p.fetchError = false;
+    p.currentPrice = d.price;
+    p.prevClose    = d.prevClose;
+    p.currency     = d.currency;
+    p.marketState  = d.state;
+    p.val          = +(p.shares * d.price).toFixed(2);
+    p.lastFetch    = Date.now();
+    anyOk = true;
+  });
+
+  if (anyOk) savePortfolio();
+  lastRefreshTime = new Date();
   render();
-}
-function delPos(id){ positions = positions.filter(p=>p.id!==id); render(); }
-function clearAll(){ positions=[]; render(); }
-
-function loadExample(){
-  positions = [];
-  idc = 0;
-  // Beispielwerte zum Ausprobieren der Mechanik — NICHT deine echten Zahlen
-  [['FTSE All-World',20000,'etf'],['MSCI World',9000,'etf'],['S&P 500',7000,'etf'],
-   ['NASDAQ100',6000,'etf'],['MSCI EM IMI',3000,'etf'],['MSCI Small Cap',1500,'etf'],
-   ['Gold',2500,'commodity'],['Silber',1000,'commodity'],['Copper',800,'commodity'],
-   ['NVIDIA',2500,'stock'],['Microsoft',2000,'stock'],['Rheinmetall',1800,'stock'],
-   ['Broadcom',1500,'stock'],['Meta',1200,'stock'],['Alphabet',1000,'stock'],
-   ['IBM',900,'stock'],['Netflix',700,'stock'],['Oracle',600,'stock'],
-   ['Crypto Wallet',2256,'crypto'],['Zinsprodukt Dez26',1010,'safe']
-  ].forEach(p=>addPos(p[0],p[1],p[2]));
+  if (showFeedback) {
+    updateRefreshBtn('✓ Aktualisiert', false);
+    setTimeout(() => updateRefreshBtn('↻ Preise aktualisieren', false), 2200);
+  }
 }
 
-function fmt(n){ return n.toLocaleString('de-DE') + ' €'; }
+function updateRefreshBtn(text, disabled) {
+  const btn = document.getElementById('refreshBtn');
+  if (btn) { btn.textContent = text; btn.disabled = disabled; }
+}
 
-function render(){
+function scheduleAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => refreshPrices(false), 120 * 1000);
+}
+
+// ── Position helpers ──────────────────────────────────────────────
+function getVal(p) { return p.val || p.manualVal || 0; }
+
+function toggleTickerMode() {
+  const hasTicker = document.getElementById('newticker').value.trim().length > 0;
+  document.getElementById('tickerFields').style.display = hasTicker ? 'grid' : 'none';
+  document.getElementById('manualFields').style.display = hasTicker ? 'none' : 'grid';
+}
+
+function addPos(name, ticker, shares, avgBuyPrice, manualVal, cat) {
+  const fromForm = typeof name !== 'string';
+  if (fromForm) {
+    name        = document.getElementById('newname').value.trim();
+    ticker      = document.getElementById('newticker').value.trim().toUpperCase();
+    shares      = parseFloat(document.getElementById('newshares').value);
+    avgBuyPrice = parseFloat(document.getElementById('newbuy').value);
+    manualVal   = parseFloat(document.getElementById('newval').value);
+    cat         = document.getElementById('newcat').value;
+    if (!name) { document.getElementById('newname').focus(); return; }
+    if (ticker && isNaN(shares)) { alert('Bitte Anzahl der Anteile eingeben.'); return; }
+    if (!ticker && isNaN(manualVal)) { alert('Bitte Wert eingeben.'); return; }
+  }
+
+  const isLive = !!ticker;
+  const p = {
+    id: idc++, name, cat,
+    ticker: ticker || '',
+    shares: isNaN(shares) ? 0 : +shares.toFixed(4),
+    avgBuyPrice: isNaN(avgBuyPrice) ? 0 : +avgBuyPrice.toFixed(4),
+    manualVal: isNaN(manualVal) ? 0 : Math.round(manualVal),
+    val: isNaN(manualVal) ? 0 : Math.round(manualVal),
+    currentPrice: 0, prevClose: 0, currency: 'EUR',
+    max: Math.max(20000, isNaN(manualVal) ? 10000 : Math.round(manualVal * 3)),
+  };
+  positions.push(p);
+  savePortfolio();
+
+  if (fromForm) {
+    ['newname','newticker','newshares','newbuy','newval'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    toggleTickerMode();
+  }
+  render();
+
+  if (isLive) {
+    fetchPrice(p.ticker).then(d => {
+      if (!d) { p.fetchError = true; render(); return; }
+      p.fetchError = false;
+      p.currentPrice = d.price; p.prevClose = d.prevClose;
+      p.currency = d.currency; p.marketState = d.state;
+      p.val = +(p.shares * d.price).toFixed(2);
+      p.lastFetch = Date.now();
+      savePortfolio(); render();
+    });
+  }
+}
+
+function delPos(id) {
+  positions = positions.filter(p => p.id !== id);
+  savePortfolio(); render();
+}
+
+function clearAll() {
+  if (!confirm('Alle Positionen löschen?')) return;
+  positions = []; idc = 0;
+  savePortfolio(); render();
+}
+
+function updManual(id, val) {
+  const p = positions.find(x => x.id === id);
+  if (p && !p.ticker) {
+    p.manualVal = parseInt(val); p.val = p.manualVal;
+    savePortfolio(); updateDashboard();
+    const el = document.getElementById('val-' + id);
+    if (el) el.textContent = fmt(p.manualVal);
+  }
+}
+
+// ── Formatting ────────────────────────────────────────────────────
+function fmt(n) {
+  if (n == null || isNaN(n)) return '—';
+  return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+}
+function fmtCur(n, cur) {
+  if (n == null || isNaN(n)) return '—';
+  const s = Math.abs(n).toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return (n < 0 ? '−' : '') + s + ' ' + (cur || '€');
+}
+function fmtPct(n, plus=true) {
+  if (isNaN(n)) return '—';
+  return (plus && n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+}
+
+// ── Render positions ──────────────────────────────────────────────
+function renderPositions() {
   const wrap = document.getElementById('positions');
   wrap.innerHTML = '';
-  positions.forEach(p=>{
-    const total = positions.reduce((s,x)=>s+x.val,0) || 1;
-    const pct = (p.val/total*100);
-    const big = pct > 10 && (p.cat==='stock'||p.cat==='crypto');
+  if (!positions.length) {
+    wrap.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px;font-size:0.8rem">Noch keine Positionen. Füge deine erste hinzu.</p>';
+    document.getElementById('posCount').textContent = '0 Positionen';
+    return;
+  }
+  const total = positions.reduce((s, p) => s + getVal(p), 0) || 1;
+  document.getElementById('posCount').textContent = positions.length + ' Position' + (positions.length !== 1 ? 'en' : '');
+
+  positions.forEach(p => {
+    const val = getVal(p);
+    const pct = val / total * 100;
+    const isLive = !!p.ticker;
+    const hasPrice = isLive && p.currentPrice > 0;
+    const dailyPct = hasPrice && p.prevClose ? (p.currentPrice - p.prevClose) / p.prevClose * 100 : 0;
+    const dailyEur = hasPrice ? +(dailyPct / 100 * val).toFixed(2) : 0;
+    const hasPnl = p.avgBuyPrice > 0 && hasPrice;
+    const plPct = hasPnl ? (p.currentPrice - p.avgBuyPrice) / p.avgBuyPrice * 100 : 0;
+    const plEur = hasPnl ? (p.currentPrice - p.avgBuyPrice) * p.shares : 0;
+    const bigClump = pct > 10 && (p.cat === 'stock' || p.cat === 'crypto');
+
     const div = document.createElement('div');
     div.className = 'row';
+
+    const dColor = dailyPct >= 0 ? 'var(--good)' : 'var(--danger)';
+    const plColor = plPct >= 0 ? 'var(--good)' : 'var(--danger)';
+
+    let liveSection = '';
+    if (isLive) {
+      if (hasPrice) {
+        liveSection = `<div class="live-details">
+          <span style="color:${dColor};font-weight:600">${fmtPct(dailyPct)} heute</span>
+          <span>(${dailyPct >= 0 ? '+' : ''}${fmtCur(dailyEur, p.currency)})</span>
+          <span style="margin-left:4px">${p.currentPrice.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} ${p.currency}</span>
+          ${hasPnl ? `<span style="color:${plColor};margin-left:8px">P&amp;L: ${fmtPct(plPct)} / ${plEur >= 0 ? '+' : ''}${fmtCur(plEur, p.currency)}</span>` : ''}
+          ${p.marketState === 'REGULAR' ? '<span style="color:var(--good);font-size:0.62rem">● Börse offen</span>' : ''}
+        </div>`;
+      } else if (p.fetchError) {
+        liveSection = `<div class="fetch-error">⚠ Kurs konnte nicht geladen werden — Ticker prüfen oder später nochmal versuchen.</div>`;
+      } else {
+        liveSection = `<div class="live-details" style="color:var(--muted)">⟳ Kurs wird geladen…</div>`;
+      }
+    }
+
+    let changeLabel = '';
+    if (hasPrice) {
+      changeLabel = `<div class="row-change" style="color:${dColor}">${fmtPct(dailyPct)}</div>`;
+    }
+
     div.innerHTML = `
       <div class="row-top">
-        <div>
-          <div class="row-name">${p.name}</div>
-          <div class="row-cat" style="color:${catMeta[p.cat].color}">${catMeta[p.cat].label}</div>
+        <div class="row-left">
+          <div class="row-name">
+            ${p.name}
+            ${isLive ? `<span class="ticker-badge">${p.ticker}</span>` : ''}
+          </div>
+          <div class="row-meta" style="color:${catMeta[p.cat].color}">
+            ${catMeta[p.cat].label}${isLive ? ` · ${p.shares.toLocaleString('de-DE')} Anteile` : ''}
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="row-val">${fmt(p.val)}</span>
-          <button class="del" onclick="delPos(${p.id})">✕</button>
+        <div class="row-right">
+          <div class="row-val" id="val-${p.id}">${fmt(val)}</div>
+          ${changeLabel}
         </div>
+        <button class="del" onclick="delPos(${p.id})">✕</button>
       </div>
-      <input type="range" min="0" max="${p.max}" step="50" value="${p.val}"
-        oninput="upd(${p.id}, this.value)">
-      <div class="pct-label"><span>Anteil am Depot</span><b style="color:${big?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${big?' ⚠ Klumpen':''}</b></div>
+      ${liveSection}
+      ${!isLive ? `
+        <input type="range" min="0" max="${p.max}" step="50" value="${p.manualVal}" oninput="updManual(${p.id}, this.value)">
+        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump ? ' ⚠ Klumpen' : ''}</b></div>
+      ` : `
+        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump ? ' ⚠ Klumpen' : ''}</b></div>
+      `}
     `;
     wrap.appendChild(div);
   });
-  updateDashboard();
 }
 
-function upd(id,val){
-  const p = positions.find(x=>x.id===id);
-  if(p){ p.val = parseInt(val); render(); }
-}
-
-function updateDashboard(){
-  const total = positions.reduce((s,x)=>s+x.val,0);
+// ── Dashboard (totals + feedback) ────────────────────────────────
+function updateDashboard() {
+  const total = positions.reduce((s, p) => s + getVal(p), 0);
   document.getElementById('total').textContent = fmt(total);
 
-  // category sums
-  const cats = {etf:0,stock:0,commodity:0,crypto:0,safe:0};
-  positions.forEach(p=>cats[p.cat]+=p.val);
+  const cats = { etf:0, stock:0, commodity:0, crypto:0, safe:0 };
+  positions.forEach(p => cats[p.cat] = (cats[p.cat] || 0) + getVal(p));
 
-  // bar
+  // Daily change total
+  let totalDailyChange = 0, hasDailyData = false;
+  positions.forEach(p => {
+    if (p.currentPrice > 0 && p.prevClose > 0) {
+      const d = (p.currentPrice - p.prevClose) / p.prevClose * getVal(p);
+      totalDailyChange += d; hasDailyData = true;
+    }
+  });
+  const dcEl = document.getElementById('dailyChange');
+  if (hasDailyData && total > 0) {
+    const pct = totalDailyChange / (total - totalDailyChange) * 100;
+    const col = totalDailyChange >= 0 ? 'var(--good)' : 'var(--danger)';
+    dcEl.style.color = col;
+    dcEl.textContent = `${totalDailyChange >= 0 ? '+' : ''}${fmt(totalDailyChange)} (${fmtPct(pct)}) heute`;
+    document.getElementById('liveIndicator').style.display = 'flex';
+  } else {
+    dcEl.textContent = '';
+  }
+
+  // Total P&L
+  let totalPnl = 0, hasPnlData = false;
+  positions.forEach(p => {
+    if (p.avgBuyPrice > 0 && p.currentPrice > 0) {
+      totalPnl += (p.currentPrice - p.avgBuyPrice) * p.shares;
+      hasPnlData = true;
+    }
+  });
+  const pnlEl = document.getElementById('totalPnl');
+  if (hasPnlData) {
+    const invested = positions.filter(p => p.avgBuyPrice > 0 && p.currentPrice > 0).reduce((s,p) => s + p.avgBuyPrice * p.shares, 0);
+    const plPct = invested > 0 ? totalPnl / invested * 100 : 0;
+    const col = totalPnl >= 0 ? 'var(--good)' : 'var(--danger)';
+    pnlEl.innerHTML = `Gesamt P&amp;L: <span style="color:${col};font-weight:600">${totalPnl >= 0?'+':''}${fmt(totalPnl)} (${fmtPct(plPct)})</span> vs. Einstand`;
+  } else { pnlEl.textContent = ''; }
+
+  // Category bar
   const bar = document.getElementById('catbar');
   bar.innerHTML = '';
-  if(total>0){
-    ['etf','stock','commodity','crypto','safe'].forEach(c=>{
-      if(cats[c]>0){
-        const seg=document.createElement('div');
-        const w=cats[c]/total*100;
-        seg.className='barseg'; seg.style.width=w+'%'; seg.style.background=catMeta[c].color;
-        seg.textContent = w>8 ? Math.round(w)+'%' : '';
+  if (total > 0) {
+    ['etf','stock','commodity','crypto','safe'].forEach(c => {
+      if (cats[c] > 0) {
+        const w = cats[c] / total * 100;
+        const seg = document.createElement('div');
+        seg.className = 'barseg'; seg.style.width = w + '%'; seg.style.background = catMeta[c].color;
+        seg.textContent = w > 8 ? Math.round(w) + '%' : '';
         bar.appendChild(seg);
       }
     });
   }
 
-  // chips
-  const stockPct = total? cats.stock/total*100 : 0;
-  const safePct = total? cats.safe/total*100 : 0;
-  const cryptoPct = total? cats.crypto/total*100 : 0;
-  const nStocks = positions.filter(p=>p.cat==='stock').length;
-  const chips = document.getElementById('chips');
-  function chip(label,val,color){ return `<span class="chip"><span class="dot" style="background:${color}"></span>${label} <b>${val}</b></span>`; }
-  chips.innerHTML =
-    chip('Einzelaktien-Quote', stockPct.toFixed(0)+'%', stockPct>20?'var(--danger)':stockPct>12?'var(--warn)':'var(--good)') +
-    chip('# Einzelaktien', nStocks, nStocks>6?'var(--danger)':nStocks>4?'var(--warn)':'var(--good)') +
-    chip('Sicherer Puffer', safePct.toFixed(0)+'%', safePct<5?'var(--warn)':'var(--good)') +
-    chip('Crypto', cryptoPct.toFixed(0)+'%', cryptoPct>5?'var(--warn)':'var(--good)');
+  // Chips
+  const stockPct  = total ? cats.stock     / total * 100 : 0;
+  const safePct   = total ? cats.safe      / total * 100 : 0;
+  const cryptoPct = total ? cats.crypto    / total * 100 : 0;
+  const etfPct    = total ? cats.etf       / total * 100 : 0;
+  const nStocks = positions.filter(p => p.cat === 'stock').length;
+  function chip(label, val, color) { return `<span class="chip"><span class="dot" style="background:${color}"></span>${label} <b>${val}</b></span>`; }
+  document.getElementById('chips').innerHTML =
+    chip('ETF-Quote', etfPct.toFixed(0) + '%', etfPct >= 60 ? 'var(--good)' : etfPct >= 40 ? 'var(--warn)' : 'var(--danger)') +
+    chip('Einzelaktien', stockPct.toFixed(0) + '%', stockPct > 20 ? 'var(--danger)' : stockPct > 12 ? 'var(--warn)' : 'var(--good)') +
+    chip('# Aktien', nStocks, nStocks > 6 ? 'var(--warn)' : 'var(--good)') +
+    chip('Puffer', safePct.toFixed(0) + '%', safePct < 5 ? 'var(--warn)' : 'var(--good)') +
+    chip('Crypto', cryptoPct.toFixed(0) + '%', cryptoPct > 5 ? 'var(--warn)' : 'var(--good)');
 
-  // feedback
-  const fb = document.getElementById('feedback');
+  // Feedback
   let items = [];
-  // klumpen
-  positions.forEach(p=>{
-    const pct = total? p.val/total*100:0;
-    if(pct>10 && (p.cat==='stock'||p.cat==='crypto'))
-      items.push(['bad',`<b>${p.name}</b> ist mit ${pct.toFixed(0)}% ein Klumpenrisiko. Faustregel: Einzelwerte unter ~10% halten. Überhang in breiten ETF umschichten.`]);
+  positions.forEach(p => {
+    const pct = total ? getVal(p) / total * 100 : 0;
+    if (pct > 10 && (p.cat === 'stock' || p.cat === 'crypto'))
+      items.push(['bad', `<b>${p.name}</b> ist mit ${pct.toFixed(0)}% ein Klumpenrisiko — unter 10% ist gesünder.`]);
   });
-  if(stockPct>20) items.push(['bad',`Einzelaktien machen ${stockPct.toFixed(0)}% aus — das ist viel aktives Risiko. Bei "soll automatisch laufen" eher Richtung 10-15% reduzieren.`]);
-  else if(stockPct>12) items.push(['warn',`Einzelaktien bei ${stockPct.toFixed(0)}%. Grenzwertig, aber okay wenn du sie bewusst aktiv hältst.`]);
-  else if(stockPct>0) items.push(['good',`Einzelaktien-Quote (${stockPct.toFixed(0)}%) ist im gesunden Satellite-Bereich.`]);
+  if (stockPct > 20) items.push(['bad', `Einzelaktien-Quote ${stockPct.toFixed(0)}% — viel aktives Risiko. Ziel: 10–15%.`]);
+  else if (stockPct > 12) items.push(['warn', `Einzelaktien bei ${stockPct.toFixed(0)}% — grenzwertig, okay wenn bewusst gepflegt.`]);
+  else if (stockPct > 0) items.push(['good', `Einzelaktien-Quote (${stockPct.toFixed(0)}%) ist im gesunden Satellite-Bereich.`]);
+  if (etfPct >= 70) items.push(['good', `ETF-Fundament mit ${etfPct.toFixed(0)}% ist solide und breit diversifiziert.`]);
+  if (nStocks > 6) items.push(['warn', `${nStocks} Einzelaktien ist viel zu beobachten — auf 3–5 Überzeugungen reduzieren.`]);
+  if (safePct < 5 && total > 0) items.push(['warn', `Nur ${safePct.toFixed(0)}% sicherer Puffer — falls du kurzfristige Ziele hast, Puffer aufbauen.`]);
+  if (cryptoPct > 5) items.push(['warn', `Crypto über 5% — als hochvolatilem Baustein bewusst klein halten.`]);
+  if (items.length === 0 && positions.length > 0) items.push(['good', 'Portfolio sieht grundsätzlich solide aus. Weiter so!']);
+  if (positions.length === 0) items.push(['good', 'Trag Positionen ein, um Live-Feedback zu erhalten.']);
 
-  if(nStocks>6) items.push(['warn',`${nStocks} Einzelaktien ist viel zu beobachten. Auf 3-5 Überzeugungen reduzieren senkt Aufwand & Risiko.`]);
-  if(cats.etf/total*100 >= 70) items.push(['good',`Breite ETFs bilden mit ${(cats.etf/total*100).toFixed(0)}% ein solides, automatisches Fundament.`]);
-  if(safePct<5) items.push(['warn',`Nur ${safePct.toFixed(0)}% sicherer Puffer. Für kurzfristige Ziele (Auto, Führerschein) solltest du einen Teil in Sicher/Zins parken, damit ein Crash dich nicht zum Verkauf zwingt.`]);
-  if(cryptoPct>5) items.push(['warn',`Crypto über 5% — als hochvolatiler Baustein bewusst klein halten.`]);
-  if(items.length===0) items.push(['good','Trag Positionen ein oder lade das Beispiel-Setup, um Live-Feedback zu sehen.']);
+  document.getElementById('feedback').innerHTML = `<h3>Live-Feedback</h3>` + items.map(i => `<div class="fb-item fb-${i[0]}">${i[1]}</div>`).join('');
 
-  fb.innerHTML = `<h3>Live-Feedback</h3>` + items.map(i=>`<div class="fb-item fb-${i[0]}">${i[1]}</div>`).join('');
+  // Last refresh
+  const lrEl = document.getElementById('lastRefresh');
+  if (lastRefreshTime) {
+    lrEl.textContent = 'Zuletzt aktualisiert: ' + lastRefreshTime.toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'});
+  }
 }
 
-// start empty with a hint
+function render() { renderPositions(); updateDashboard(); }
+
+// ── Example ───────────────────────────────────────────────────────
+function loadExample() {
+  if (positions.length && !confirm('Beispiel-Depot laden? Aktuelle Positionen werden ersetzt.')) return;
+  positions = []; idc = 0;
+  [
+    ['FTSE All-World', 'VWCE.DE', 190, 95.5,  0, 'etf'],
+    ['MSCI World',     'IWDA.AS',  85, 92.0,  0, 'etf'],
+    ['NASDAQ 100',     'EQQQ.DE',  25, 310.0, 0, 'etf'],
+    ['MSCI EM',        'EMIM.AS', 120, 26.0,  0, 'etf'],
+    ['Gold ETC',       'EGLN.L',   30, 28.5,  0, 'commodity'],
+    ['NVIDIA',         'NVDA',      10, 120.0, 0, 'stock'],
+    ['Microsoft',      'MSFT',       8, 380.0, 0, 'stock'],
+    ['Bitcoin ETP',    '',           0, 0,  2800, 'crypto'],
+    ['Tagesgeld',      '',           0, 0,  5000, 'safe'],
+  ].forEach(p => addPos(p[0], p[1], p[2], p[3], p[4], p[5]));
+  refreshPrices(true);
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+loadPortfolio();
 render();
+if (positions.some(p => p.ticker)) refreshPrices(false);
+scheduleAutoRefresh();
 </script>
 </body>
 </html>
