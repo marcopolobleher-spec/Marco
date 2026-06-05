@@ -9,115 +9,146 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
   :root {
-    --bg: #0d0f0c; --panel: #161a14; --panel-light: #1e2419;
-    --line: #2a3122; --text: #e8ede0; --muted: #8a9279;
-    --accent: #b4e34d; --accent-dim: #7a9c2e;
-    --warn: #e3a84d; --danger: #e35d4d; --good: #6dd47e;
+    --bg:#0d0f0c; --panel:#161a14; --panel-light:#1e2419;
+    --line:#2a3122; --text:#e8ede0; --muted:#8a9279;
+    --accent:#b4e34d; --accent-dim:#7a9c2e;
+    --warn:#e3a84d; --danger:#e35d4d; --good:#6dd47e;
   }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: 'IBM Plex Mono', monospace;
-    padding: 24px 16px max(80px, env(safe-area-inset-bottom));
-    max-width: 780px; margin: 0 auto;
-    background-image: radial-gradient(circle at 20% 0%, rgba(180,227,77,0.06), transparent 40%);
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'IBM Plex Mono',monospace;
+    padding:24px 16px max(80px,env(safe-area-inset-bottom));
+    max-width:780px;margin:0 auto;
+    background-image:radial-gradient(circle at 20% 0%,rgba(180,227,77,0.06),transparent 40%);
   }
-  h1 { font-family:'Fraunces',serif; font-weight:900; font-size:2.1rem; line-height:1.05; letter-spacing:-0.02em; margin-bottom:4px; }
-  .sub { color:var(--muted); font-size:0.82rem; margin-bottom:20px; line-height:1.5; }
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:2.1rem;line-height:1.05;letter-spacing:-0.02em;margin-bottom:4px;}
+  .sub{color:var(--muted);font-size:0.82rem;margin-bottom:20px;line-height:1.5;}
 
-  /* ── Total card ── */
-  .totalcard {
-    background: linear-gradient(135deg,var(--panel-light),var(--panel));
-    border:1px solid var(--line); border-radius:16px; padding:20px;
-    margin-bottom:16px; position:relative; overflow:hidden;
+  /* Total card */
+  .totalcard{background:linear-gradient(135deg,var(--panel-light),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden;}
+  .totalcard .label{color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;}
+  .totalcard .value{font-family:'Fraunces',serif;font-weight:900;font-size:2.4rem;letter-spacing:-0.02em;margin-top:4px;}
+  .live-row{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap;}
+  .live-indicator{display:flex;align-items:center;gap:6px;font-size:0.68rem;color:var(--muted);}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:lp 1.8s ease-in-out infinite;}
+  @keyframes lp{0%,100%{opacity:1}50%{opacity:0.3}}
+  .daily-change{font-size:0.82rem;font-weight:600;}
+  .barwrap{height:26px;border-radius:8px;overflow:hidden;display:flex;margin:14px 0 4px;border:1px solid var(--line);}
+  .barseg{height:100%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#0d0f0c;font-weight:600;transition:width 0.3s;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:0.66rem;color:var(--muted);margin-top:8px;}
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .dot{width:7px;height:7px;border-radius:50%;}
+  .scorebar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .chip{font-size:0.68rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:5px;}
+  .chip b{color:var(--text);font-weight:600;}
+
+  /* Section */
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px;}
+  .sec-title{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem;}
+  .sec-right{display:flex;align-items:center;gap:8px;}
+  .sec-sub{font-family:'IBM Plex Mono';font-size:0.72rem;color:var(--muted);}
+
+  /* Rows */
+  .row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;}
+  .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .row-left{flex:1;min-width:0;}
+  .row-name{font-size:0.9rem;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ticker-badge{font-size:0.65rem;padding:2px 6px;border-radius:4px;background:rgba(180,227,77,0.1);border:1px solid rgba(180,227,77,0.2);color:var(--accent);font-weight:600;flex-shrink:0;}
+  .row-meta{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:3px;}
+  .row-right{text-align:right;flex-shrink:0;}
+  .row-val{font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;white-space:nowrap;}
+  .row-change{font-size:0.72rem;font-weight:600;margin-top:2px;white-space:nowrap;}
+  .live-details{margin-top:8px;font-size:0.72rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid var(--line);}
+  .pct-label{font-size:0.66rem;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;}
+  .pct-label b{color:var(--accent);}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--line);margin-top:10px;outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent);}
+  .fetch-error{font-size:0.68rem;color:var(--warn);margin-top:4px;}
+
+  /* Sparplan cards */
+  .sp-card{
+    background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:12px;padding:14px;margin-bottom:8px;position:relative;
   }
-  .totalcard .label { color:var(--muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.15em; }
-  .totalcard .value { font-family:'Fraunces',serif; font-weight:900; font-size:2.4rem; letter-spacing:-0.02em; margin-top:4px; }
-  .live-row { display:flex; align-items:center; gap:14px; margin-top:8px; flex-wrap:wrap; }
-  .live-indicator { display:flex; align-items:center; gap:6px; font-size:0.68rem; color:var(--muted); }
-  .live-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:live-pulse 1.8s ease-in-out infinite; }
-  @keyframes live-pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  .daily-change { font-size:0.82rem; font-weight:600; }
-  .total-pnl { font-size:0.75rem; color:var(--muted); }
-  .barwrap { height:26px; border-radius:8px; overflow:hidden; display:flex; margin:14px 0 4px; border:1px solid var(--line); }
-  .barseg { height:100%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#0d0f0c; font-weight:600; transition:width 0.3s; }
-  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:0.66rem; color:var(--muted); margin-top:8px; }
-  .legend span { display:flex; align-items:center; gap:5px; }
-  .dot { width:7px; height:7px; border-radius:50%; }
-  .scorebar { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
-  .chip { font-size:0.68rem; padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); display:flex; align-items:center; gap:5px; }
-  .chip b { color:var(--text); font-weight:600; }
+  .sp-card.sp-paused{border-left-color:var(--muted);opacity:0.7;}
+  .sp-card.sp-just-executed{border-left-color:var(--good);animation:sp-flash 1.2s ease;}
+  @keyframes sp-flash{0%{background:rgba(109,212,126,0.18)}100%{background:var(--panel)}}
+  .sp-top{display:flex;align-items:flex-start;gap:10px;}
+  .sp-info{flex:1;min-width:0;}
+  .sp-name{font-size:0.9rem;font-weight:500;}
+  .sp-meta{font-size:0.68rem;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .sp-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.65rem;padding:3px 8px;border-radius:999px;font-weight:600;margin-top:6px;}
+  .sp-badge-next{background:rgba(180,227,77,0.1);border:1px solid rgba(180,227,77,0.2);color:var(--accent);}
+  .sp-badge-exec{background:rgba(109,212,126,0.12);border:1px solid rgba(109,212,126,0.25);color:var(--good);}
+  .sp-badge-paused{background:rgba(138,146,121,0.12);border:1px solid rgba(138,146,121,0.2);color:var(--muted);}
+  .sp-actions{display:flex;gap:6px;align-items:center;}
+  .sp-history{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:none;}
+  .sp-history.open{display:block;}
+  .sp-history-row{display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .sp-history-row:last-child{border-bottom:none;}
+  .sp-toggle-hist{background:none;border:none;color:var(--muted);font-family:inherit;font-size:0.68rem;cursor:pointer;padding:4px 0;margin-top:6px;}
+  .sp-toggle-hist:hover{color:var(--accent);}
 
-  /* ── Section ── */
-  .section-title { font-family:'Fraunces',serif; font-weight:600; font-size:1.1rem; margin:24px 0 10px; display:flex; justify-content:space-between; align-items:center; }
-  .section-title .section-right { display:flex; align-items:center; gap:8px; }
-  .section-sub { font-family:'IBM Plex Mono'; font-size:0.72rem; color:var(--muted); font-weight:400; }
+  /* Add / control buttons */
+  .add-card{background:var(--panel-light);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:8px;}
+  .add-card h3{font-family:'Fraunces',serif;font-weight:600;font-size:0.95rem;margin-bottom:12px;color:var(--muted);}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  .form-field{display:flex;flex-direction:column;gap:4px;}
+  .form-label{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+  .form-input{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:0.8rem;outline:none;width:100%;transition:border-color 0.15s;}
+  .form-input:focus{border-color:var(--accent-dim);}
+  .form-input::placeholder{color:var(--muted);}
+  select.form-input option{background:var(--panel);}
+  .form-hint{font-size:0.6rem;color:var(--muted);opacity:0.7;}
+  .btn-add{background:var(--accent);color:#0d0f0c;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:0.8rem;font-weight:600;cursor:pointer;transition:filter 0.15s;}
+  .btn-add:hover{filter:brightness(1.1);}
+  .btn-ctrl{background:var(--panel);border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:9px 14px;font-family:inherit;font-size:0.78rem;cursor:pointer;transition:border-color 0.15s,color 0.15s;}
+  .btn-ctrl:hover{border-color:var(--accent-dim);color:var(--accent);}
+  .btn-refresh{background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-family:inherit;font-size:0.72rem;padding:4px 10px;cursor:pointer;transition:all 0.15s;}
+  .btn-refresh:hover{border-color:var(--accent-dim);color:var(--accent);}
+  .btn-refresh:disabled{opacity:0.5;cursor:default;}
+  .btn-icon{background:none;border:1px solid var(--line);color:var(--muted);font-size:0.8rem;border-radius:6px;padding:4px 8px;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+  .btn-icon:hover{border-color:rgba(227,93,77,0.4);color:var(--danger);}
+  .btn-icon.pause:hover{border-color:rgba(227,168,77,0.4);color:var(--warn);}
+  .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px;transition:color 0.15s;}
+  .del:hover{color:var(--danger);}
 
-  /* ── Rows ── */
-  .row { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:8px; }
-  .row-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-  .row-left { flex:1; min-width:0; }
-  .row-name { font-size:0.9rem; font-weight:500; display:flex; align-items:center; gap:8px; }
-  .ticker-badge { font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(180,227,77,0.1); border:1px solid rgba(180,227,77,0.2); color:var(--accent); font-weight:600; flex-shrink:0; }
-  .row-meta { font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:3px; }
-  .row-right { text-align:right; flex-shrink:0; }
-  .row-val { font-family:'Fraunces',serif; font-weight:600; font-size:1.05rem; white-space:nowrap; }
-  .row-change { font-size:0.72rem; font-weight:600; margin-top:2px; white-space:nowrap; }
-  .live-details { margin-top:8px; font-size:0.72rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--line); }
-  .pct-label { font-size:0.66rem; color:var(--muted); margin-top:8px; display:flex; justify-content:space-between; }
-  .pct-label b { color:var(--accent); }
-  input[type=range] { -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--line); margin-top:10px; outline:none; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--accent); cursor:pointer; border:3px solid var(--bg); box-shadow:0 0 0 1px var(--accent); }
-  .fetch-error { font-size:0.68rem; color:var(--warn); margin-top:4px; }
+  /* Feedback */
+  .feedback{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:0.8rem;line-height:1.6;margin-bottom:4px;}
+  .feedback h3{font-family:'Fraunces',serif;font-size:0.95rem;margin-bottom:8px;}
+  .fb-item{margin-bottom:7px;padding-left:18px;position:relative;}
+  .fb-item::before{content:'';position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;}
+  .fb-good::before{background:var(--good);} .fb-warn::before{background:var(--warn);} .fb-bad::before{background:var(--danger);}
+  .note{font-size:0.68rem;color:var(--muted);margin-top:16px;line-height:1.5;padding:12px;background:var(--panel);border-radius:8px;}
+  .last-refresh{font-size:0.62rem;color:var(--muted);margin-top:6px;text-align:right;}
 
-  /* ── Add form ── */
-  .add-card { background:var(--panel-light); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px; }
-  .add-card h3 { font-family:'Fraunces',serif; font-weight:600; font-size:0.95rem; margin-bottom:12px; color:var(--muted); }
-  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
-  .form-grid.full { grid-template-columns:1fr; }
-  .form-field { display:flex; flex-direction:column; gap:4px; }
-  .form-label { font-size:0.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; }
-  .form-input { background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-size:0.8rem; outline:none; width:100%; transition:border-color 0.15s; }
-  .form-input:focus { border-color:var(--accent-dim); }
-  .form-input::placeholder { color:var(--muted); }
-  select.form-input option { background:var(--panel); }
-  .form-hint { font-size:0.6rem; color:var(--muted); opacity:0.7; margin-top:2px; }
-  .add-actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .addbtn { background:var(--accent); color:#0d0f0c; border:none; border-radius:8px; padding:9px 18px; font-family:inherit; font-size:0.8rem; font-weight:600; cursor:pointer; transition:filter 0.15s; }
-  .addbtn:hover { filter:brightness(1.1); }
-  .ctrlbtn { background:var(--panel); border:1px dashed var(--line); color:var(--muted); border-radius:8px; padding:9px 14px; font-family:inherit; font-size:0.78rem; cursor:pointer; transition:border-color 0.15s,color 0.15s; }
-  .ctrlbtn:hover { border-color:var(--accent-dim); color:var(--accent); }
-  .refreshbtn { background:none; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-family:inherit; font-size:0.72rem; padding:4px 10px; cursor:pointer; transition:all 0.15s; }
-  .refreshbtn:hover { border-color:var(--accent-dim); color:var(--accent); }
-  .refreshbtn:disabled { opacity:0.5; cursor:default; }
-  .del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; padding:4px; transition:color 0.15s; }
-  .del:hover { color:var(--danger); }
+  /* Sparplan exec banner */
+  .exec-banner{background:rgba(109,212,126,0.1);border:1px solid rgba(109,212,126,0.25);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.78rem;color:var(--good);display:none;}
+  .exec-banner.show{display:block;}
 
-  /* ── Feedback ── */
-  .feedback { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; padding:14px 16px; font-size:0.8rem; line-height:1.6; margin-bottom:4px; }
-  .feedback h3 { font-family:'Fraunces',serif; font-size:0.95rem; margin-bottom:8px; }
-  .fb-item { margin-bottom:7px; padding-left:18px; position:relative; }
-  .fb-item::before { content:''; position:absolute; left:0; top:7px; width:7px; height:7px; border-radius:50%; }
-  .fb-good::before { background:var(--good); } .fb-warn::before { background:var(--warn); } .fb-bad::before { background:var(--danger); }
-  .note { font-size:0.68rem; color:var(--muted); margin-top:16px; line-height:1.5; padding:12px; background:var(--panel); border-radius:8px; }
-  .last-refresh { font-size:0.62rem; color:var(--muted); margin-top:6px; text-align:right; }
-  @media (max-width:480px) { .form-grid { grid-template-columns:1fr; } }
+  @media(max-width:480px){.form-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
   <h1>Mein Portfolio</h1>
-  <p class="sub">Positionen mit echtem Ticker-Symbol werden automatisch aktualisiert. Ohne Ticker: manueller Wert mit Schieberegler. Alle Daten werden lokal gespeichert.</p>
+  <p class="sub">Positionen werden automatisch gespeichert. Echtzeit-Kurse über Yahoo Finance. Sparpläne werden beim Öffnen der App automatisch ausgeführt.</p>
 
+  <!-- Execution banner -->
+  <div class="exec-banner" id="execBanner"></div>
+
+  <!-- Total card -->
   <div class="totalcard">
     <div class="label">Depot-Wert</div>
     <div class="value" id="total">0,00 €</div>
     <div class="live-row">
       <div class="live-indicator" id="liveIndicator" style="display:none">
-        <span class="live-dot"></span>Echtzeit-Preise aktiv
+        <span class="live-dot"></span>Echtzeit aktiv
       </div>
       <div class="daily-change" id="dailyChange"></div>
     </div>
-    <div id="totalPnl" class="total-pnl" style="margin-top:4px"></div>
+    <div id="totalPnl" style="font-size:0.75rem;color:var(--muted);margin-top:3px"></div>
     <div class="barwrap" id="catbar"></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--accent)"></span>Breite ETFs</span>
@@ -132,11 +163,12 @@
   <div class="feedback" id="feedback"></div>
   <div class="last-refresh" id="lastRefresh"></div>
 
-  <div class="section-title">
-    Positionen
-    <div class="section-right">
-      <span class="section-sub" id="posCount">0 Positionen</span>
-      <button class="refreshbtn" id="refreshBtn" onclick="refreshPrices(true)">↻ Preise aktualisieren</button>
+  <!-- Positions -->
+  <div class="sec-head">
+    <span class="sec-title">Positionen</span>
+    <div class="sec-right">
+      <span class="sec-sub" id="posCount"></span>
+      <button class="btn-refresh" id="refreshBtn" onclick="refreshPrices(true)">↻ Aktualisieren</button>
     </div>
   </div>
   <div id="positions"></div>
@@ -153,7 +185,7 @@
       <div class="form-field">
         <label class="form-label">Ticker-Symbol (optional)</label>
         <input class="form-input" id="newticker" type="text" placeholder="z.B. VWCE.DE" oninput="toggleTickerMode()">
-        <span class="form-hint">Yahoo Finance Symbol — leer lassen für manuelle Eingabe</span>
+        <span class="form-hint">Yahoo Finance — leer = manuelle Eingabe</span>
       </div>
       <div class="form-field">
         <label class="form-label">Kategorie</label>
@@ -172,9 +204,8 @@
         <input class="form-input" id="newshares" type="number" placeholder="z.B. 25" step="0.001" min="0">
       </div>
       <div class="form-field">
-        <label class="form-label">Ø Einkaufskurs (€, optional)</label>
+        <label class="form-label">Ø Einkaufskurs € (für P&amp;L)</label>
         <input class="form-input" id="newbuy" type="number" placeholder="z.B. 98.50" step="0.01" min="0">
-        <span class="form-hint">Für P&amp;L-Berechnung</span>
       </div>
     </div>
     <div id="manualFields" class="form-grid">
@@ -183,53 +214,113 @@
         <input class="form-input" id="newval" type="number" placeholder="z.B. 5000" step="50" min="0">
       </div>
     </div>
-    <div class="add-actions" style="margin-top:12px">
-      <button class="addbtn" onclick="addPos()">Hinzufügen</button>
-      <button class="ctrlbtn" onclick="loadExample()">Beispiel laden</button>
-      <button class="ctrlbtn" onclick="clearAll()">Alles löschen</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-add" onclick="addPos()">Hinzufügen</button>
+      <button class="btn-ctrl" onclick="loadExample()">Beispiel laden</button>
+      <button class="btn-ctrl" onclick="clearAll()">Alles löschen</button>
     </div>
   </div>
 
+  <!-- ══════════════ SPARPLÄNE ══════════════ -->
+  <div class="sec-head" style="margin-top:32px">
+    <span class="sec-title">Sparpläne</span>
+    <span class="sec-sub" id="spCount"></span>
+  </div>
+  <div id="sparplaeneList"></div>
+
+  <div class="add-card" id="spAddCard">
+    <h3>+ Sparplan anlegen</h3>
+    <div class="form-grid">
+      <div class="form-field" style="grid-column:1/-1">
+        <label class="form-label">Position verknüpfen</label>
+        <select class="form-input" id="spPosSelect" onchange="onSpPosChange()">
+          <option value="">— Position wählen —</option>
+          <option value="__new__">Neue Position erstellen</option>
+        </select>
+      </div>
+    </div>
+    <!-- Fields for new position (hidden by default) -->
+    <div id="spNewPosFields" style="display:none">
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Name der neuen Position</label>
+          <input class="form-input" id="spNewName" type="text" placeholder="z.B. VWCE Sparplan">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Ticker-Symbol</label>
+          <input class="form-input" id="spNewTicker" type="text" placeholder="z.B. VWCE.DE">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Kategorie</label>
+          <select class="form-input" id="spNewCat">
+            <option value="etf">Breite ETFs</option>
+            <option value="stock">Einzelaktie</option>
+            <option value="commodity">Rohstoff</option>
+            <option value="crypto">Crypto</option>
+            <option value="safe">Sicher/Zins</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="form-label">Betrag pro Ausführung (€)</label>
+        <input class="form-input" id="spAmount" type="number" placeholder="z.B. 500" step="10" min="1">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Tag des Monats (1–28)</label>
+        <input class="form-input" id="spDay" type="number" placeholder="z.B. 2" min="1" max="28" value="1">
+        <span class="form-hint">Jeden Monat an diesem Tag</span>
+      </div>
+    </div>
+    <button class="btn-add" onclick="addSparplan()" style="margin-top:4px">Sparplan erstellen</button>
+  </div>
+
   <div class="note">
-    <b>Ticker-Symbole:</b> Nutze Yahoo Finance Symbole — z.B. <b>VWCE.DE</b> (XETRA), <b>IWDA.AS</b> (Amsterdam), <b>AAPL</b> (US). Kurs wird alle 2 Minuten automatisch aktualisiert. Für manuell gepflegte Positionen (Crypto-Wallets, Tagesgeld) einfach kein Ticker-Symbol eintragen.
+    <b>So funktioniert es:</b> Sparpläne werden automatisch ausgeführt, sobald du die App am oder nach dem eingestellten Monatstag öffnest. Die Anteile werden zum aktuellen Kurs berechnet und deiner Position gutgeschrieben. Hast du die App mal länger nicht geöffnet, werden alle überfälligen Monate nachgeholt.
   </div>
 
 <script>
 'use strict';
 
-const STORAGE_KEY = 'portfolio:v2';
-let positions = [];
+// ── State ────────────────────────────────────────────────────────
+const STORE_KEY = 'portfolio:v3';
+let positions  = [];
+let sparplaene = [];
 let idc = 0;
+let spc = 0;
 let refreshTimer = null;
 let lastRefreshTime = null;
 
 const catMeta = {
-  etf:       { label:'Breite ETFs',   color:'var(--accent)' },
-  stock:     { label:'Einzelaktie',   color:'var(--warn)'   },
-  commodity: { label:'Rohstoff',      color:'var(--good)'   },
-  crypto:    { label:'Crypto',        color:'var(--danger)' },
-  safe:      { label:'Sicher/Zins',   color:'var(--muted)'  },
+  etf:       {label:'Breite ETFs',  color:'var(--accent)'},
+  stock:     {label:'Einzelaktie',  color:'var(--warn)'},
+  commodity: {label:'Rohstoff',     color:'var(--good)'},
+  crypto:    {label:'Crypto',       color:'var(--danger)'},
+  safe:      {label:'Sicher/Zins',  color:'var(--muted)'},
 };
 
 // ── Storage ──────────────────────────────────────────────────────
-function savePortfolio() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ positions, idc })); } catch(e) {}
+function saveAll() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({positions, sparplaene, idc, spc})); } catch(e) {}
 }
-function loadPortfolio() {
+function loadAll() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return;
     const d = JSON.parse(raw);
-    positions = Array.isArray(d.positions) ? d.positions : [];
+    positions  = Array.isArray(d.positions)  ? d.positions  : [];
+    sparplaene = Array.isArray(d.sparplaene) ? d.sparplaene : [];
     idc = typeof d.idc === 'number' ? d.idc : positions.length;
-    positions.forEach(p => {
-      if (p.id == null) p.id = idc++;
-      if (!p.max) p.max = Math.max(20000, getVal(p) * 3 || 10000);
-    });
+    spc = typeof d.spc === 'number' ? d.spc : sparplaene.length;
+    positions.forEach(p => { if (p.id == null) p.id = idc++; if (!p.max) p.max = Math.max(20000, getVal(p)*3||10000); });
+    sparplaene.forEach(s => { if (s.id == null) s.id = spc++; });
   } catch(e) {}
 }
 
-// ── Live prices ───────────────────────────────────────────────────
+// ── Price fetching ───────────────────────────────────────────────
 async function fetchPrice(ticker) {
   const base = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=1d`;
   const proxies = [
@@ -238,29 +329,24 @@ async function fetchPrice(ticker) {
   ];
   for (const url of proxies) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) continue;
-      const data = await res.json();
-      const meta = data?.chart?.result?.[0]?.meta;
-      if (meta?.regularMarketPrice) {
-        return {
-          price:    meta.regularMarketPrice,
-          prevClose: meta.chartPreviousClose || meta.previousClose || meta.regularMarketPrice,
-          currency: meta.currency || 'EUR',
-          state:    meta.marketState || 'CLOSED',
-        };
-      }
-    } catch(e) { /* try next proxy */ }
+      const r = await fetch(url, {signal: AbortSignal.timeout(8000)});
+      if (!r.ok) continue;
+      const d = await r.json();
+      const m = d?.chart?.result?.[0]?.meta;
+      if (m?.regularMarketPrice) return {price:m.regularMarketPrice, prevClose:m.chartPreviousClose||m.previousClose||m.regularMarketPrice, currency:m.currency||'EUR', state:m.marketState||'CLOSED'};
+    } catch(e) {}
   }
   return null;
 }
 
 async function refreshPrices(showFeedback = false) {
-  const livePos = positions.filter(p => p.ticker);
-  if (!livePos.length) return;
+  const tickers = [...new Set([
+    ...positions.filter(p=>p.ticker).map(p=>p.ticker.toUpperCase()),
+    ...sparplaene.filter(s=>s.active&&s.ticker).map(s=>s.ticker.toUpperCase()),
+  ])];
+  if (!tickers.length) { render(); return; }
   if (showFeedback) updateRefreshBtn('⟳ Laden…', true);
 
-  const tickers = [...new Set(livePos.map(p => p.ticker.toUpperCase()))];
   const priceMap = {};
   await Promise.allSettled(tickers.map(async t => {
     const d = await fetchPrice(t);
@@ -273,41 +359,165 @@ async function refreshPrices(showFeedback = false) {
     const d = priceMap[p.ticker.toUpperCase()];
     if (!d) { p.fetchError = true; return; }
     p.fetchError = false;
-    p.currentPrice = d.price;
-    p.prevClose    = d.prevClose;
-    p.currency     = d.currency;
-    p.marketState  = d.state;
-    p.val          = +(p.shares * d.price).toFixed(2);
-    p.lastFetch    = Date.now();
+    p.currentPrice = d.price; p.prevClose = d.prevClose;
+    p.currency = d.currency; p.marketState = d.state;
+    p.val = +(p.shares * d.price).toFixed(2);
+    p.lastFetch = Date.now();
     anyOk = true;
   });
 
-  if (anyOk) savePortfolio();
+  // Now execute sparplaene with fresh prices
+  const executed = executeSparplaene(priceMap);
+  if (anyOk || executed.length) saveAll();
+  showExecutionBanner(executed);
   lastRefreshTime = new Date();
   render();
   if (showFeedback) {
     updateRefreshBtn('✓ Aktualisiert', false);
-    setTimeout(() => updateRefreshBtn('↻ Preise aktualisieren', false), 2200);
+    setTimeout(() => updateRefreshBtn('↻ Aktualisieren', false), 2200);
   }
 }
 
-function updateRefreshBtn(text, disabled) {
-  const btn = document.getElementById('refreshBtn');
-  if (btn) { btn.textContent = text; btn.disabled = disabled; }
+function updateRefreshBtn(t, d) {
+  const b = document.getElementById('refreshBtn');
+  if (b) { b.textContent = t; b.disabled = d; }
 }
-
 function scheduleAutoRefresh() {
   if (refreshTimer) clearInterval(refreshTimer);
-  refreshTimer = setInterval(() => refreshPrices(false), 120 * 1000);
+  refreshTimer = setInterval(() => refreshPrices(false), 120*1000);
 }
 
-// ── Position helpers ──────────────────────────────────────────────
+// ── Sparplan execution ───────────────────────────────────────────
+function fmtDate(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayStr() { return fmtDate(new Date()); }
+
+function getMissedDates(sp) {
+  const today = todayStr();
+  const lastExec = sp.lastExecDate || '';
+  const since = lastExec || fmtDate(new Date(sp.createdAt||Date.now()));
+
+  const dates = [];
+  // Start from the month of 'since'
+  const [sy, sm] = since.split('-').map(Number);
+  let year = sy, month = sm - 1; // 0-indexed month
+
+  for (let i = 0; i < 36; i++) {
+    const maxDay = new Date(year, month+1, 0).getDate();
+    const execDay = Math.min(sp.dayOfMonth, maxDay);
+    const execDateStr = year+'-'+String(month+1).padStart(2,'0')+'-'+String(execDay).padStart(2,'0');
+    if (execDateStr > lastExec && execDateStr <= today) {
+      dates.push(execDateStr);
+    }
+    if (execDateStr > today) break;
+    month++;
+    if (month > 11) { month = 0; year++; }
+    if (i > 30) break;
+  }
+  return dates;
+}
+
+function nextExecDate(sp) {
+  const today = new Date();
+  const d = new Date(today.getFullYear(), today.getMonth(), sp.dayOfMonth);
+  if (fmtDate(d) > todayStr()) return d;
+  // Next month
+  d.setMonth(d.getMonth()+1);
+  const maxDay = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(sp.dayOfMonth, maxDay));
+  return d;
+}
+
+function executeSparplaene(priceMap) {
+  const executed = [];
+  sparplaene.forEach(sp => {
+    if (!sp.active) return;
+    const dates = getMissedDates(sp);
+    if (!dates.length) return;
+
+    // Find or create linked position
+    let pos = positions.find(p => p.id === sp.posId);
+    if (!pos && sp.ticker) {
+      pos = {
+        id: idc++, name: sp.posName||sp.ticker,
+        cat: sp.cat||'etf', ticker: sp.ticker.toUpperCase(),
+        shares:0, avgBuyPrice:0, manualVal:0, val:0,
+        currentPrice:0, max:50000,
+      };
+      positions.push(pos);
+      sp.posId = pos.id;
+    }
+
+    // Get current price for this ticker
+    const pData = sp.ticker ? priceMap[sp.ticker.toUpperCase()] : null;
+    if (sp.ticker && !pData && !pos) return; // can't execute without position or price for live ticker
+
+    dates.forEach(execDateStr => {
+      let execPrice = 0, execShares = 0;
+
+      if (pos && pos.ticker && pData) {
+        execPrice  = pData.price;
+        execShares = +(sp.amount / execPrice).toFixed(6);
+        // Update average buy price (cost-basis average)
+        const prevInvested = (pos.avgBuyPrice||0) * (pos.shares||0);
+        const newShares    = (pos.shares||0) + execShares;
+        pos.avgBuyPrice    = newShares > 0 ? +(( prevInvested + sp.amount ) / newShares).toFixed(6) : execPrice;
+        pos.shares         = +newShares.toFixed(6);
+        pos.currentPrice   = pData.price;
+        pos.prevClose      = pData.prevClose;
+        pos.currency       = pData.currency;
+        pos.val            = +(pos.shares * pData.price).toFixed(2);
+        if (!pos.max || pos.max < pos.val*2) pos.max = Math.ceil(pos.val * 3);
+      } else if (pos && !pos.ticker) {
+        // Manual position: add € amount
+        pos.manualVal = (pos.manualVal||0) + sp.amount;
+        pos.val       = pos.manualVal;
+        if (!pos.max || pos.max < pos.val*2) pos.max = Math.ceil(pos.val * 3);
+      }
+
+      sp.lastExecDate = execDateStr;
+      sp.history      = sp.history || [];
+      sp.history.unshift({
+        date:   execDateStr,
+        amount: sp.amount,
+        price:  execPrice,
+        shares: execShares,
+      });
+      if (sp.history.length > 36) sp.history = sp.history.slice(0, 36);
+      executed.push({sp, execDateStr, execShares, execPrice});
+    });
+  });
+  return executed;
+}
+
+// Execute manual positions immediately on load (no price needed)
+function executeManualSparplaene() {
+  const manualSp = sparplaene.filter(sp => sp.active && !sp.ticker);
+  if (!manualSp.length) return;
+  const executed = executeSparplaene({});
+  if (executed.length) { saveAll(); showExecutionBanner(executed); }
+}
+
+function showExecutionBanner(executed) {
+  if (!executed.length) return;
+  const banner = document.getElementById('execBanner');
+  const lines = executed.map(e => {
+    const sharesStr = e.execShares > 0 ? ` (+${e.execShares.toLocaleString('de-DE',{maximumFractionDigits:4})} Anteile à ${e.execPrice.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} ${e.sp.currency||'€'})` : ` (+${e.sp.amount.toLocaleString('de-DE')} €)`;
+    return `✓ Sparplan <b>${e.sp.posName||e.sp.ticker||'Manuell'}</b> ausgeführt am ${e.execDateStr}${sharesStr}`;
+  });
+  banner.innerHTML = lines.join('<br>');
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 8000);
+}
+
+// ── Position management ──────────────────────────────────────────
 function getVal(p) { return p.val || p.manualVal || 0; }
 
 function toggleTickerMode() {
-  const hasTicker = document.getElementById('newticker').value.trim().length > 0;
-  document.getElementById('tickerFields').style.display = hasTicker ? 'grid' : 'none';
-  document.getElementById('manualFields').style.display = hasTicker ? 'none' : 'grid';
+  const has = document.getElementById('newticker').value.trim().length > 0;
+  document.getElementById('tickerFields').style.display = has ? 'grid' : 'none';
+  document.getElementById('manualFields').style.display = has ? 'none' : 'grid';
 }
 
 function addPos(name, ticker, shares, avgBuyPrice, manualVal, cat) {
@@ -323,282 +533,413 @@ function addPos(name, ticker, shares, avgBuyPrice, manualVal, cat) {
     if (ticker && isNaN(shares)) { alert('Bitte Anzahl der Anteile eingeben.'); return; }
     if (!ticker && isNaN(manualVal)) { alert('Bitte Wert eingeben.'); return; }
   }
-
   const isLive = !!ticker;
   const p = {
-    id: idc++, name, cat,
-    ticker: ticker || '',
-    shares: isNaN(shares) ? 0 : +shares.toFixed(4),
-    avgBuyPrice: isNaN(avgBuyPrice) ? 0 : +avgBuyPrice.toFixed(4),
-    manualVal: isNaN(manualVal) ? 0 : Math.round(manualVal),
-    val: isNaN(manualVal) ? 0 : Math.round(manualVal),
-    currentPrice: 0, prevClose: 0, currency: 'EUR',
-    max: Math.max(20000, isNaN(manualVal) ? 10000 : Math.round(manualVal * 3)),
+    id:idc++, name, cat, ticker:ticker||'',
+    shares:isNaN(shares)?0:+shares.toFixed(4),
+    avgBuyPrice:isNaN(avgBuyPrice)?0:+avgBuyPrice.toFixed(4),
+    manualVal:isNaN(manualVal)?0:Math.round(manualVal),
+    val:isNaN(manualVal)?0:Math.round(manualVal),
+    currentPrice:0, prevClose:0, currency:'EUR',
+    max:Math.max(20000, isNaN(manualVal)?10000:Math.round(manualVal*3)),
   };
   positions.push(p);
-  savePortfolio();
-
   if (fromForm) {
-    ['newname','newticker','newshares','newbuy','newval'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
+    ['newname','newticker','newshares','newbuy','newval'].forEach(id => { const e=document.getElementById(id); if(e)e.value=''; });
     toggleTickerMode();
   }
-  render();
-
+  saveAll(); updateSpPosSelect(); render();
   if (isLive) {
     fetchPrice(p.ticker).then(d => {
-      if (!d) { p.fetchError = true; render(); return; }
-      p.fetchError = false;
-      p.currentPrice = d.price; p.prevClose = d.prevClose;
-      p.currency = d.currency; p.marketState = d.state;
-      p.val = +(p.shares * d.price).toFixed(2);
-      p.lastFetch = Date.now();
-      savePortfolio(); render();
+      if (!d) { p.fetchError=true; render(); return; }
+      p.fetchError=false; p.currentPrice=d.price; p.prevClose=d.prevClose;
+      p.currency=d.currency; p.marketState=d.state;
+      p.val=+(p.shares*d.price).toFixed(2);
+      p.lastFetch=Date.now(); saveAll(); render();
     });
   }
 }
 
 function delPos(id) {
+  // Also remove linked sparplaene? No — just unlink them
+  sparplaene.forEach(s => { if (s.posId === id) s.posId = null; });
   positions = positions.filter(p => p.id !== id);
-  savePortfolio(); render();
+  saveAll(); updateSpPosSelect(); render();
 }
 
 function clearAll() {
-  if (!confirm('Alle Positionen löschen?')) return;
-  positions = []; idc = 0;
-  savePortfolio(); render();
+  if (!confirm('Alle Positionen und Sparpläne löschen?')) return;
+  positions=[]; sparplaene=[]; idc=0; spc=0;
+  saveAll(); updateSpPosSelect(); render();
 }
 
 function updManual(id, val) {
-  const p = positions.find(x => x.id === id);
+  const p = positions.find(x=>x.id===id);
   if (p && !p.ticker) {
-    p.manualVal = parseInt(val); p.val = p.manualVal;
-    savePortfolio(); updateDashboard();
-    const el = document.getElementById('val-' + id);
-    if (el) el.textContent = fmt(p.manualVal);
+    p.manualVal=parseInt(val); p.val=p.manualVal;
+    saveAll(); updateDashboard();
+    const el=document.getElementById('val-'+id);
+    if(el)el.textContent=fmt(p.manualVal);
   }
 }
 
-// ── Formatting ────────────────────────────────────────────────────
-function fmt(n) {
-  if (n == null || isNaN(n)) return '—';
-  return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
-}
-function fmtCur(n, cur) {
-  if (n == null || isNaN(n)) return '—';
-  const s = Math.abs(n).toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2});
-  return (n < 0 ? '−' : '') + s + ' ' + (cur || '€');
-}
-function fmtPct(n, plus=true) {
-  if (isNaN(n)) return '—';
-  return (plus && n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+// ── Sparplan management ──────────────────────────────────────────
+function onSpPosChange() {
+  const v = document.getElementById('spPosSelect').value;
+  document.getElementById('spNewPosFields').style.display = v === '__new__' ? 'block' : 'none';
 }
 
-// ── Render positions ──────────────────────────────────────────────
+function updateSpPosSelect() {
+  const sel = document.getElementById('spPosSelect');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Position wählen —</option><option value="__new__">Neue Position erstellen</option>';
+  positions.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = (p.ticker ? `[${p.ticker}] ` : '') + p.name;
+    sel.appendChild(opt);
+  });
+  sel.value = cur;
+  onSpPosChange();
+}
+
+function addSparplan() {
+  const posVal   = document.getElementById('spPosSelect').value;
+  const amount   = parseFloat(document.getElementById('spAmount').value);
+  const day      = parseInt(document.getElementById('spDay').value);
+  if (!posVal) { alert('Bitte eine Position wählen oder neue erstellen.'); return; }
+  if (isNaN(amount) || amount <= 0) { alert('Bitte Betrag eingeben.'); return; }
+  if (isNaN(day) || day < 1 || day > 28) { alert('Bitte Tag zwischen 1 und 28 eingeben.'); return; }
+
+  let posId = null;
+  let ticker = '', posName = '', cat = 'etf';
+
+  if (posVal === '__new__') {
+    posName = document.getElementById('spNewName').value.trim();
+    ticker  = document.getElementById('spNewTicker').value.trim().toUpperCase();
+    cat     = document.getElementById('spNewCat').value;
+    if (!posName) { alert('Bitte Name der neuen Position eingeben.'); return; }
+    // Create the position right away with 0 shares
+    const newPos = {
+      id:idc++, name:posName, cat, ticker,
+      shares:0, avgBuyPrice:0, manualVal:0, val:0,
+      currentPrice:0, prevClose:0, currency:'EUR', max:50000,
+    };
+    positions.push(newPos);
+    posId = newPos.id;
+    if (ticker) {
+      fetchPrice(ticker).then(d => {
+        if (!d) return;
+        newPos.currentPrice=d.price; newPos.prevClose=d.prevClose;
+        newPos.currency=d.currency; newPos.marketState=d.state;
+        saveAll(); render();
+      });
+    }
+  } else {
+    posId  = parseInt(posVal);
+    const p = positions.find(x=>x.id===posId);
+    ticker  = p?.ticker||'';
+    posName = p?.name||'';
+    cat     = p?.cat||'etf';
+  }
+
+  const sp = {
+    id: spc++, posId, ticker, posName, cat,
+    amount, dayOfMonth: day,
+    active: true,
+    lastExecDate: '',
+    createdAt: new Date().toISOString(),
+    history: [],
+  };
+  sparplaene.push(sp);
+
+  // Reset form
+  document.getElementById('spPosSelect').value = '';
+  document.getElementById('spAmount').value = '';
+  document.getElementById('spDay').value = '1';
+  document.getElementById('spNewName').value = '';
+  document.getElementById('spNewTicker').value = '';
+  onSpPosChange();
+
+  saveAll(); updateSpPosSelect(); render();
+
+  // Try to execute immediately if due (will use current prices if available)
+  refreshPrices(false);
+}
+
+function toggleSpActive(id) {
+  const sp = sparplaene.find(s=>s.id===id);
+  if (sp) { sp.active=!sp.active; saveAll(); render(); }
+}
+
+function deleteSp(id) {
+  sparplaene = sparplaene.filter(s=>s.id!==id);
+  saveAll(); render();
+}
+
+function toggleHistory(id) {
+  const el = document.getElementById('sp-hist-'+id);
+  if (el) el.classList.toggle('open');
+}
+
+// ── Formatting ───────────────────────────────────────────────────
+function fmt(n) {
+  if (n==null||isNaN(n)) return '—';
+  return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+}
+function fmtPct(n) { if(isNaN(n)) return '—'; return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+function fmtCur(n,cur) {
+  if(n==null||isNaN(n)) return '—';
+  return (n<0?'−':'')+Math.abs(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(cur||'€');
+}
+
+// ── Render positions ─────────────────────────────────────────────
 function renderPositions() {
   const wrap = document.getElementById('positions');
   wrap.innerHTML = '';
   if (!positions.length) {
-    wrap.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px;font-size:0.8rem">Noch keine Positionen. Füge deine erste hinzu.</p>';
-    document.getElementById('posCount').textContent = '0 Positionen';
+    wrap.innerHTML='<p style="color:var(--muted);text-align:center;padding:24px;font-size:0.8rem">Noch keine Positionen. Füge deine erste hinzu.</p>';
+    document.getElementById('posCount').textContent='';
     return;
   }
-  const total = positions.reduce((s, p) => s + getVal(p), 0) || 1;
-  document.getElementById('posCount').textContent = positions.length + ' Position' + (positions.length !== 1 ? 'en' : '');
+  const total = positions.reduce((s,p)=>s+getVal(p),0)||1;
+  document.getElementById('posCount').textContent = positions.length+' Position'+(positions.length!==1?'en':'');
 
   positions.forEach(p => {
-    const val = getVal(p);
-    const pct = val / total * 100;
-    const isLive = !!p.ticker;
-    const hasPrice = isLive && p.currentPrice > 0;
-    const dailyPct = hasPrice && p.prevClose ? (p.currentPrice - p.prevClose) / p.prevClose * 100 : 0;
-    const dailyEur = hasPrice ? +(dailyPct / 100 * val).toFixed(2) : 0;
-    const hasPnl = p.avgBuyPrice > 0 && hasPrice;
-    const plPct = hasPnl ? (p.currentPrice - p.avgBuyPrice) / p.avgBuyPrice * 100 : 0;
-    const plEur = hasPnl ? (p.currentPrice - p.avgBuyPrice) * p.shares : 0;
-    const bigClump = pct > 10 && (p.cat === 'stock' || p.cat === 'crypto');
+    const val=getVal(p), pct=val/total*100;
+    const isLive=!!p.ticker, hasPrice=isLive&&p.currentPrice>0;
+    const dailyPct  = hasPrice&&p.prevClose ? (p.currentPrice-p.prevClose)/p.prevClose*100 : 0;
+    const dailyEur  = hasPrice ? +(dailyPct/100*val).toFixed(2) : 0;
+    const hasPnl    = p.avgBuyPrice>0&&hasPrice;
+    const plPct     = hasPnl ? (p.currentPrice-p.avgBuyPrice)/p.avgBuyPrice*100 : 0;
+    const plEur     = hasPnl ? (p.currentPrice-p.avgBuyPrice)*p.shares : 0;
+    const bigClump  = pct>10&&(p.cat==='stock'||p.cat==='crypto');
+    const dColor    = dailyPct>=0?'var(--good)':'var(--danger)';
+    const plColor   = plPct>=0?'var(--good)':'var(--danger)';
 
-    const div = document.createElement('div');
-    div.className = 'row';
-
-    const dColor = dailyPct >= 0 ? 'var(--good)' : 'var(--danger)';
-    const plColor = plPct >= 0 ? 'var(--good)' : 'var(--danger)';
-
-    let liveSection = '';
+    let liveSection='';
     if (isLive) {
       if (hasPrice) {
-        liveSection = `<div class="live-details">
+        liveSection=`<div class="live-details">
           <span style="color:${dColor};font-weight:600">${fmtPct(dailyPct)} heute</span>
-          <span>(${dailyPct >= 0 ? '+' : ''}${fmtCur(dailyEur, p.currency)})</span>
+          <span>(${dailyPct>=0?'+':''}${fmtCur(dailyEur,p.currency)})</span>
           <span style="margin-left:4px">${p.currentPrice.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} ${p.currency}</span>
-          ${hasPnl ? `<span style="color:${plColor};margin-left:8px">P&amp;L: ${fmtPct(plPct)} / ${plEur >= 0 ? '+' : ''}${fmtCur(plEur, p.currency)}</span>` : ''}
-          ${p.marketState === 'REGULAR' ? '<span style="color:var(--good);font-size:0.62rem">● Börse offen</span>' : ''}
+          ${hasPnl?`<span style="color:${plColor};margin-left:8px">P&L: ${fmtPct(plPct)} / ${plEur>=0?'+':''}${fmtCur(plEur,p.currency)}</span>`:''}
+          ${p.marketState==='REGULAR'?'<span style="color:var(--good);font-size:0.62rem">● Börse offen</span>':''}
         </div>`;
       } else if (p.fetchError) {
-        liveSection = `<div class="fetch-error">⚠ Kurs konnte nicht geladen werden — Ticker prüfen oder später nochmal versuchen.</div>`;
+        liveSection=`<div class="fetch-error">⚠ Kurs nicht abrufbar — Ticker prüfen.</div>`;
       } else {
-        liveSection = `<div class="live-details" style="color:var(--muted)">⟳ Kurs wird geladen…</div>`;
+        liveSection=`<div class="live-details" style="color:var(--muted)">⟳ Kurs wird geladen…</div>`;
       }
     }
 
-    let changeLabel = '';
-    if (hasPrice) {
-      changeLabel = `<div class="row-change" style="color:${dColor}">${fmtPct(dailyPct)}</div>`;
-    }
-
-    div.innerHTML = `
+    const div=document.createElement('div');
+    div.className='row';
+    div.innerHTML=`
       <div class="row-top">
         <div class="row-left">
-          <div class="row-name">
-            ${p.name}
-            ${isLive ? `<span class="ticker-badge">${p.ticker}</span>` : ''}
-          </div>
-          <div class="row-meta" style="color:${catMeta[p.cat].color}">
-            ${catMeta[p.cat].label}${isLive ? ` · ${p.shares.toLocaleString('de-DE')} Anteile` : ''}
-          </div>
+          <div class="row-name">${p.name}${isLive?`<span class="ticker-badge">${p.ticker}</span>`:''}</div>
+          <div class="row-meta" style="color:${catMeta[p.cat].color}">${catMeta[p.cat].label}${isLive?` · ${p.shares.toLocaleString('de-DE',{maximumFractionDigits:4})} Anteile`:''}</div>
         </div>
         <div class="row-right">
           <div class="row-val" id="val-${p.id}">${fmt(val)}</div>
-          ${changeLabel}
+          ${hasPrice?`<div class="row-change" style="color:${dColor}">${fmtPct(dailyPct)}</div>`:''}
         </div>
         <button class="del" onclick="delPos(${p.id})">✕</button>
       </div>
       ${liveSection}
-      ${!isLive ? `
-        <input type="range" min="0" max="${p.max}" step="50" value="${p.manualVal}" oninput="updManual(${p.id}, this.value)">
-        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump ? ' ⚠ Klumpen' : ''}</b></div>
-      ` : `
-        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump ? ' ⚠ Klumpen' : ''}</b></div>
+      ${!isLive?`
+        <input type="range" min="0" max="${p.max}" step="50" value="${p.manualVal}" oninput="updManual(${p.id},this.value)">
+        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump?' ⚠ Klumpen':''}</b></div>
+      `:`
+        <div class="pct-label"><span>Anteil am Depot</span><b style="color:${bigClump?'var(--danger)':'var(--accent)'}">${pct.toFixed(1)}%${bigClump?' ⚠ Klumpen':''}</b></div>
       `}
     `;
     wrap.appendChild(div);
   });
 }
 
-// ── Dashboard (totals + feedback) ────────────────────────────────
-function updateDashboard() {
-  const total = positions.reduce((s, p) => s + getVal(p), 0);
-  document.getElementById('total').textContent = fmt(total);
+// ── Render Sparpläne ─────────────────────────────────────────────
+function renderSparplaene() {
+  const wrap = document.getElementById('sparplaeneList');
+  wrap.innerHTML='';
+  document.getElementById('spCount').textContent = sparplaene.length ? sparplaene.length+' aktiv' : '';
 
-  const cats = { etf:0, stock:0, commodity:0, crypto:0, safe:0 };
-  positions.forEach(p => cats[p.cat] = (cats[p.cat] || 0) + getVal(p));
-
-  // Daily change total
-  let totalDailyChange = 0, hasDailyData = false;
-  positions.forEach(p => {
-    if (p.currentPrice > 0 && p.prevClose > 0) {
-      const d = (p.currentPrice - p.prevClose) / p.prevClose * getVal(p);
-      totalDailyChange += d; hasDailyData = true;
-    }
-  });
-  const dcEl = document.getElementById('dailyChange');
-  if (hasDailyData && total > 0) {
-    const pct = totalDailyChange / (total - totalDailyChange) * 100;
-    const col = totalDailyChange >= 0 ? 'var(--good)' : 'var(--danger)';
-    dcEl.style.color = col;
-    dcEl.textContent = `${totalDailyChange >= 0 ? '+' : ''}${fmt(totalDailyChange)} (${fmtPct(pct)}) heute`;
-    document.getElementById('liveIndicator').style.display = 'flex';
-  } else {
-    dcEl.textContent = '';
+  if (!sparplaene.length) {
+    wrap.innerHTML='<p style="color:var(--muted);text-align:center;padding:16px;font-size:0.8rem">Noch kein Sparplan. Erstelle deinen ersten unten.</p>';
+    return;
   }
+
+  sparplaene.forEach(sp => {
+    const pos     = positions.find(p=>p.id===sp.posId);
+    const nextD   = nextExecDate(sp);
+    const nextStr = nextD.toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'});
+    const totalInvested = (sp.history||[]).reduce((s,h)=>s+h.amount,0);
+    const execCount = (sp.history||[]).length;
+    const lastExec  = sp.lastExecDate ? new Date(sp.lastExecDate+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}) : 'noch nie';
+
+    const posName = sp.posName || (pos?.name) || sp.ticker || '—';
+    const tickerStr = sp.ticker ? ` [${sp.ticker}]` : '';
+
+    const card=document.createElement('div');
+    card.className='sp-card'+(sp.active?'':' sp-paused');
+    // Flash if just executed this session
+    if (sp.justExecuted) { card.classList.add('sp-just-executed'); delete sp.justExecuted; }
+
+    let histHtml='';
+    if ((sp.history||[]).length > 0) {
+      histHtml=`
+        <button class="sp-toggle-hist" onclick="toggleHistory(${sp.id})">▾ Ausführungsverlauf (${execCount})</button>
+        <div class="sp-history" id="sp-hist-${sp.id}">
+          <div class="sp-history-row" style="font-weight:600;color:var(--text)">
+            <span>Datum</span><span>Betrag</span><span>Kurs</span><span>Anteile</span>
+          </div>
+          ${sp.history.slice(0,12).map(h=>`
+            <div class="sp-history-row">
+              <span>${h.date}</span>
+              <span>${fmt(h.amount)}</span>
+              <span>${h.price>0?h.price.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'manuell'}</span>
+              <span>${h.shares>0?h.shares.toLocaleString('de-DE',{maximumFractionDigits:4}):'+'+h.amount+' €'}</span>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    card.innerHTML=`
+      <div class="sp-top">
+        <div class="sp-info">
+          <div class="sp-name">${posName}${tickerStr}</div>
+          <div class="sp-meta">
+            ${fmt(sp.amount)} jeden Monat am ${sp.dayOfMonth}. · ${catMeta[sp.cat||'etf'].label}<br>
+            Gesamt investiert: ${fmt(totalInvested)} · Letzte Ausführung: ${lastExec}
+          </div>
+          <span class="sp-badge ${sp.active?'sp-badge-next':'sp-badge-paused'}">
+            ${sp.active?`⏱ Nächste: ${nextStr}`:'⏸ Pausiert'}
+          </span>
+          ${execCount>0?`<span class="sp-badge sp-badge-exec" style="margin-left:6px">✓ ${execCount}× ausgeführt</span>`:''}
+        </div>
+        <div class="sp-actions">
+          <button class="btn-icon pause" onclick="toggleSpActive(${sp.id})" title="${sp.active?'Pausieren':'Fortsetzen'}">${sp.active?'⏸':'▶'}</button>
+          <button class="btn-icon" onclick="deleteSp(${sp.id})" title="Löschen">✕</button>
+        </div>
+      </div>
+      ${histHtml}
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+// ── Dashboard totals ─────────────────────────────────────────────
+function updateDashboard() {
+  const total = positions.reduce((s,p)=>s+getVal(p),0);
+  document.getElementById('total').textContent=fmt(total);
+
+  const cats={etf:0,stock:0,commodity:0,crypto:0,safe:0};
+  positions.forEach(p=>cats[p.cat]=(cats[p.cat]||0)+getVal(p));
+
+  // Daily change
+  let dc=0, hasDc=false;
+  positions.forEach(p=>{
+    if(p.currentPrice>0&&p.prevClose>0){ dc+=(p.currentPrice-p.prevClose)/p.prevClose*getVal(p); hasDc=true; }
+  });
+  const dcEl=document.getElementById('dailyChange');
+  if(hasDc&&total>0){
+    const pct=dc/(total-dc)*100;
+    dcEl.style.color=dc>=0?'var(--good)':'var(--danger)';
+    dcEl.textContent=`${dc>=0?'+':''}${fmt(dc)} (${fmtPct(pct)}) heute`;
+    document.getElementById('liveIndicator').style.display='flex';
+  } else { dcEl.textContent=''; }
 
   // Total P&L
-  let totalPnl = 0, hasPnlData = false;
-  positions.forEach(p => {
-    if (p.avgBuyPrice > 0 && p.currentPrice > 0) {
-      totalPnl += (p.currentPrice - p.avgBuyPrice) * p.shares;
-      hasPnlData = true;
-    }
+  let plTotal=0, hasPl=false;
+  positions.forEach(p=>{
+    if(p.avgBuyPrice>0&&p.currentPrice>0){ plTotal+=(p.currentPrice-p.avgBuyPrice)*p.shares; hasPl=true; }
   });
-  const pnlEl = document.getElementById('totalPnl');
-  if (hasPnlData) {
-    const invested = positions.filter(p => p.avgBuyPrice > 0 && p.currentPrice > 0).reduce((s,p) => s + p.avgBuyPrice * p.shares, 0);
-    const plPct = invested > 0 ? totalPnl / invested * 100 : 0;
-    const col = totalPnl >= 0 ? 'var(--good)' : 'var(--danger)';
-    pnlEl.innerHTML = `Gesamt P&amp;L: <span style="color:${col};font-weight:600">${totalPnl >= 0?'+':''}${fmt(totalPnl)} (${fmtPct(plPct)})</span> vs. Einstand`;
-  } else { pnlEl.textContent = ''; }
+  const plEl=document.getElementById('totalPnl');
+  if(hasPl){
+    const inv=positions.filter(p=>p.avgBuyPrice>0&&p.currentPrice>0).reduce((s,p)=>s+p.avgBuyPrice*p.shares,0);
+    const plPct=inv>0?plTotal/inv*100:0;
+    plEl.innerHTML=`Gesamt P&amp;L: <span style="color:${plTotal>=0?'var(--good)':'var(--danger)'};font-weight:600">${plTotal>=0?'+':''}${fmt(plTotal)} (${fmtPct(plPct)})</span>`;
+  } else plEl.textContent='';
 
   // Category bar
-  const bar = document.getElementById('catbar');
-  bar.innerHTML = '';
-  if (total > 0) {
-    ['etf','stock','commodity','crypto','safe'].forEach(c => {
-      if (cats[c] > 0) {
-        const w = cats[c] / total * 100;
-        const seg = document.createElement('div');
-        seg.className = 'barseg'; seg.style.width = w + '%'; seg.style.background = catMeta[c].color;
-        seg.textContent = w > 8 ? Math.round(w) + '%' : '';
-        bar.appendChild(seg);
-      }
-    });
-  }
+  const bar=document.getElementById('catbar');
+  bar.innerHTML='';
+  if(total>0){['etf','stock','commodity','crypto','safe'].forEach(c=>{
+    if(cats[c]>0){const w=cats[c]/total*100;const seg=document.createElement('div');seg.className='barseg';seg.style.width=w+'%';seg.style.background=catMeta[c].color;seg.textContent=w>8?Math.round(w)+'%':'';bar.appendChild(seg);}
+  });}
 
   // Chips
-  const stockPct  = total ? cats.stock     / total * 100 : 0;
-  const safePct   = total ? cats.safe      / total * 100 : 0;
-  const cryptoPct = total ? cats.crypto    / total * 100 : 0;
-  const etfPct    = total ? cats.etf       / total * 100 : 0;
-  const nStocks = positions.filter(p => p.cat === 'stock').length;
-  function chip(label, val, color) { return `<span class="chip"><span class="dot" style="background:${color}"></span>${label} <b>${val}</b></span>`; }
-  document.getElementById('chips').innerHTML =
-    chip('ETF-Quote', etfPct.toFixed(0) + '%', etfPct >= 60 ? 'var(--good)' : etfPct >= 40 ? 'var(--warn)' : 'var(--danger)') +
-    chip('Einzelaktien', stockPct.toFixed(0) + '%', stockPct > 20 ? 'var(--danger)' : stockPct > 12 ? 'var(--warn)' : 'var(--good)') +
-    chip('# Aktien', nStocks, nStocks > 6 ? 'var(--warn)' : 'var(--good)') +
-    chip('Puffer', safePct.toFixed(0) + '%', safePct < 5 ? 'var(--warn)' : 'var(--good)') +
-    chip('Crypto', cryptoPct.toFixed(0) + '%', cryptoPct > 5 ? 'var(--warn)' : 'var(--good)');
+  const sp=total?cats.stock/total*100:0,sfp=total?cats.safe/total*100:0,crp=total?cats.crypto/total*100:0,etp=total?cats.etf/total*100:0;
+  const nS=positions.filter(p=>p.cat==='stock').length;
+  function chip(l,v,c){return`<span class="chip"><span class="dot" style="background:${c}"></span>${l} <b>${v}</b></span>`;}
+  document.getElementById('chips').innerHTML=
+    chip('ETF-Quote',etp.toFixed(0)+'%',etp>=60?'var(--good)':etp>=40?'var(--warn)':'var(--danger)')+
+    chip('Einzelaktien',sp.toFixed(0)+'%',sp>20?'var(--danger)':sp>12?'var(--warn)':'var(--good)')+
+    chip('# Aktien',nS,nS>6?'var(--warn)':'var(--good)')+
+    chip('Puffer',sfp.toFixed(0)+'%',sfp<5?'var(--warn)':'var(--good)')+
+    chip('Crypto',crp.toFixed(0)+'%',crp>5?'var(--warn)':'var(--good)');
 
   // Feedback
-  let items = [];
-  positions.forEach(p => {
-    const pct = total ? getVal(p) / total * 100 : 0;
-    if (pct > 10 && (p.cat === 'stock' || p.cat === 'crypto'))
-      items.push(['bad', `<b>${p.name}</b> ist mit ${pct.toFixed(0)}% ein Klumpenrisiko — unter 10% ist gesünder.`]);
-  });
-  if (stockPct > 20) items.push(['bad', `Einzelaktien-Quote ${stockPct.toFixed(0)}% — viel aktives Risiko. Ziel: 10–15%.`]);
-  else if (stockPct > 12) items.push(['warn', `Einzelaktien bei ${stockPct.toFixed(0)}% — grenzwertig, okay wenn bewusst gepflegt.`]);
-  else if (stockPct > 0) items.push(['good', `Einzelaktien-Quote (${stockPct.toFixed(0)}%) ist im gesunden Satellite-Bereich.`]);
-  if (etfPct >= 70) items.push(['good', `ETF-Fundament mit ${etfPct.toFixed(0)}% ist solide und breit diversifiziert.`]);
-  if (nStocks > 6) items.push(['warn', `${nStocks} Einzelaktien ist viel zu beobachten — auf 3–5 Überzeugungen reduzieren.`]);
-  if (safePct < 5 && total > 0) items.push(['warn', `Nur ${safePct.toFixed(0)}% sicherer Puffer — falls du kurzfristige Ziele hast, Puffer aufbauen.`]);
-  if (cryptoPct > 5) items.push(['warn', `Crypto über 5% — als hochvolatilem Baustein bewusst klein halten.`]);
-  if (items.length === 0 && positions.length > 0) items.push(['good', 'Portfolio sieht grundsätzlich solide aus. Weiter so!']);
-  if (positions.length === 0) items.push(['good', 'Trag Positionen ein, um Live-Feedback zu erhalten.']);
+  let items=[];
+  positions.forEach(p=>{const pct=total?getVal(p)/total*100:0;if(pct>10&&(p.cat==='stock'||p.cat==='crypto'))items.push(['bad',`<b>${p.name}</b> ist mit ${pct.toFixed(0)}% ein Klumpenrisiko.`]);});
+  if(sp>20)items.push(['bad',`Einzelaktien ${sp.toFixed(0)}% — zu viel aktives Risiko. Ziel: 10–15%.`]);
+  else if(sp>12)items.push(['warn',`Einzelaktien ${sp.toFixed(0)}% — grenzwertig.`]);
+  else if(sp>0)items.push(['good',`Einzelaktien-Quote (${sp.toFixed(0)}%) im gesunden Bereich.`]);
+  if(etp>=70)items.push(['good',`ETF-Fundament mit ${etp.toFixed(0)}% — solide und breit diversifiziert.`]);
+  if(nS>6)items.push(['warn',`${nS} Einzelaktien ist viel — auf 3–5 Überzeugungen reduzieren.`]);
+  if(sfp<5&&total>0)items.push(['warn',`Nur ${sfp.toFixed(0)}% sicherer Puffer — für kurzfristige Ziele aufbauen.`]);
+  if(crp>5)items.push(['warn','Crypto über 5% — bewusst klein halten.']);
+  if(!items.length&&positions.length>0)items.push(['good','Portfolio sieht grundsätzlich solide aus!']);
+  if(!positions.length)items.push(['good','Trag Positionen ein, um Live-Feedback zu erhalten.']);
 
-  document.getElementById('feedback').innerHTML = `<h3>Live-Feedback</h3>` + items.map(i => `<div class="fb-item fb-${i[0]}">${i[1]}</div>`).join('');
-
-  // Last refresh
-  const lrEl = document.getElementById('lastRefresh');
-  if (lastRefreshTime) {
-    lrEl.textContent = 'Zuletzt aktualisiert: ' + lastRefreshTime.toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'});
+  // Sparplan summary
+  const activeSp=sparplaene.filter(s=>s.active);
+  if(activeSp.length){
+    const totalMonthly=activeSp.reduce((s,sp)=>s+sp.amount,0);
+    items.push(['good',`<b>Sparplan:</b> ${activeSp.length} aktiv — insgesamt <b>${fmt(totalMonthly)}</b>/Monat werden automatisch investiert.`]);
   }
+
+  document.getElementById('feedback').innerHTML='<h3>Live-Feedback</h3>'+items.map(i=>`<div class="fb-item fb-${i[0]}">${i[1]}</div>`).join('');
+
+  if(lastRefreshTime) document.getElementById('lastRefresh').textContent='Zuletzt aktualisiert: '+lastRefreshTime.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 }
 
-function render() { renderPositions(); updateDashboard(); }
+function render() { renderPositions(); renderSparplaene(); updateDashboard(); }
 
-// ── Example ───────────────────────────────────────────────────────
+// ── Example ──────────────────────────────────────────────────────
 function loadExample() {
-  if (positions.length && !confirm('Beispiel-Depot laden? Aktuelle Positionen werden ersetzt.')) return;
-  positions = []; idc = 0;
+  if(positions.length&&!confirm('Beispiel-Depot laden? Aktuelle Daten werden ersetzt.')) return;
+  positions=[]; sparplaene=[]; idc=0; spc=0;
   [
-    ['FTSE All-World', 'VWCE.DE', 190, 95.5,  0, 'etf'],
-    ['MSCI World',     'IWDA.AS',  85, 92.0,  0, 'etf'],
-    ['NASDAQ 100',     'EQQQ.DE',  25, 310.0, 0, 'etf'],
-    ['MSCI EM',        'EMIM.AS', 120, 26.0,  0, 'etf'],
-    ['Gold ETC',       'EGLN.L',   30, 28.5,  0, 'commodity'],
-    ['NVIDIA',         'NVDA',      10, 120.0, 0, 'stock'],
-    ['Microsoft',      'MSFT',       8, 380.0, 0, 'stock'],
-    ['Bitcoin ETP',    '',           0, 0,  2800, 'crypto'],
-    ['Tagesgeld',      '',           0, 0,  5000, 'safe'],
-  ].forEach(p => addPos(p[0], p[1], p[2], p[3], p[4], p[5]));
-  refreshPrices(true);
+    ['FTSE All-World','VWCE.DE',190,95.5,0,'etf'],
+    ['MSCI World','IWDA.AS',85,92.0,0,'etf'],
+    ['NASDAQ 100','EQQQ.DE',25,310.0,0,'etf'],
+    ['Gold ETC','EGLN.L',30,28.5,0,'commodity'],
+    ['NVIDIA','NVDA',10,120.0,0,'stock'],
+    ['Tagesgeld','',0,0,5000,'safe'],
+  ].forEach(p=>addPos(p[0],p[1],p[2],p[3],p[4],p[5]));
+
+  // Add example sparplan
+  const vwcePos = positions.find(p=>p.ticker==='VWCE.DE');
+  if(vwcePos){
+    sparplaene.push({
+      id:spc++, posId:vwcePos.id, ticker:'VWCE.DE', posName:'FTSE All-World',
+      cat:'etf', amount:500, dayOfMonth:2,
+      active:true, lastExecDate:'', createdAt:new Date().toISOString(), history:[],
+    });
+  }
+  saveAll(); updateSpPosSelect(); refreshPrices(true);
 }
 
-// ── Init ──────────────────────────────────────────────────────────
-loadPortfolio();
+// ── Init ─────────────────────────────────────────────────────────
+loadAll();
+updateSpPosSelect();
+executeManualSparplaene();
 render();
-if (positions.some(p => p.ticker)) refreshPrices(false);
+const hasLive = positions.some(p=>p.ticker) || sparplaene.some(s=>s.active&&s.ticker);
+if(hasLive) refreshPrices(false);
 scheduleAutoRefresh();
 </script>
 </body>
